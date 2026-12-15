@@ -205,6 +205,168 @@ export function calculateNutritionTargets(params: {
   return { bmr, tdee, targetCalories, proteinG, carbsG, fatG, waterLiters };
 }
 
+export interface BmiEvaluation {
+  bmi: number;
+  label: string;
+  color: string;
+  badgeCls: string;
+  idealRangeLabel: string;
+  idealWeightMin: number;
+  idealWeightMax: number;
+  progressPct: number; // 0-100 position on visual bar (BMI 15 -> 35)
+  bodyFatLabel: string;
+  whtr: number | null;
+  whtrLabel: string;
+  advice: string;
+}
+
+/**
+ * Separate BMI & body-composition evaluation for Female vs. Male (Asian fitness standards)
+ */
+export function evaluateBmiByGender(params: {
+  weightKg: number;
+  heightCm: number;
+  gender: 'male' | 'female';
+  bodyFatPct?: number;
+  waistCm?: number;
+}): BmiEvaluation {
+  const { weightKg, heightCm, gender, bodyFatPct, waistCm } = params;
+  const hM = Math.max(1.2, heightCm / 100);
+  const bmi = Math.round((weightKg / (hM * hM)) * 10) / 10;
+
+  let label = '';
+  let color = 'text-emerald-400';
+  let badgeCls = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+  let advice = '';
+
+  const isFemale = gender === 'female';
+  const idealMinBmi = isFemale ? 18.5 : 19.5;
+  const idealMaxBmi = isFemale ? 22.0 : 23.4;
+  const idealWeightMin = Math.round(idealMinBmi * hM * hM * 10) / 10;
+  const idealWeightMax = Math.round(idealMaxBmi * hM * hM * 10) / 10;
+  const idealRangeLabel = isFemale ? 'Chuẩn Nữ: 18.0 – 22.4' : 'Chuẩn Nam: 18.5 – 23.4';
+
+  if (isFemale) {
+    if (bmi < 18.0) {
+      label = 'Thiếu cân (Nữ)';
+      color = 'text-sky-400';
+      badgeCls = 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+      advice = 'Cần tăng cân sạch + xây cơ vòng 3 & lưng với mức calo dư nhẹ (+250 kcal).';
+    } else if (bmi <= 22.4) {
+      label = 'Cân đối lý tưởng (Nữ)';
+      color = 'text-emerald-400';
+      badgeCls = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      advice = 'Chỉ số BMI lý tưởng cho nữ! Tập trung điêu khắc đường cong & giữ % mỡ 18–24%.';
+    } else if (bmi <= 24.9) {
+      label = 'Hơi đầy đặn (Nữ)';
+      color = 'text-amber-300';
+      badgeCls = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+      advice =
+        bodyFatPct && bodyFatPct <= 23
+          ? 'Tỷ lệ mỡ tốt, cơ phát triển đẹp — duy trì tập luyện & ăn sạch.'
+          : 'Nên giảm nhẹ 2–4kg mỡ thừa, kết hợp tạ + đi bộ dốc 12-3-30.';
+    } else if (bmi <= 29.9) {
+      label = 'Thừa cân (Nữ)';
+      color = 'text-orange-400';
+      badgeCls = 'bg-orange-500/15 text-orange-300 border-orange-500/30';
+      advice = 'Ưu tiên thâm hụt ~400 kcal/ngày, ăn đủ đạm 1.8g/kg và tập đều 3–4 buổi/tuần.';
+    } else {
+      label = 'Béo phì (Nữ)';
+      color = 'text-rose-400';
+      badgeCls = 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+      advice = 'Cần lộ trình Fat Loss & Rehab bảo vệ khớp gối, giảm mỡ bền vững theo tuần.';
+    }
+  } else {
+    if (bmi < 18.5) {
+      label = 'Thiếu cân (Nam)';
+      color = 'text-sky-400';
+      badgeCls = 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+      advice = 'Cần tăng cơ (Bodybuilding / Powerbuilding) với calo dư +300–400 kcal và đạm cao.';
+    } else if (bmi <= 23.4) {
+      label = 'Cân đối lý tưởng (Nam)';
+      color = 'text-emerald-400';
+      badgeCls = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+      advice = 'BMI chuẩn thể thao cho nam! Có thể tập trung tăng cơ nạc và tăng sức mạnh Big 3.';
+    } else if (bmi <= 25.9) {
+      if (bodyFatPct && bodyFatPct <= 18) {
+        label = 'Đô cơ / Thể hình (Nam)';
+        color = 'text-emerald-400';
+        badgeCls = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        advice = 'BMI cao do khối lượng cơ bắp tốt (% mỡ ≤ 18%) — thể trạng rất khỏe mạnh!';
+      } else {
+        label = 'Tiền thừa cân (Nam)';
+        color = 'text-amber-300';
+        badgeCls = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        advice = 'Nên xiết nhẹ mỡ bụng (thâm hụt ~300 kcal), giữ mức tạ để bảo vệ cơ.';
+      }
+    } else if (bmi <= 29.9) {
+      label = 'Thừa cân (Nam)';
+      color = 'text-orange-400';
+      badgeCls = 'bg-orange-500/15 text-orange-300 border-orange-500/30';
+      advice = 'Tập trung giảm mỡ nội tạng, cắt đồ uống có đường/bia và duy trì đạm 2.0g/kg.';
+    } else {
+      label = 'Béo phì (Nam)';
+      color = 'text-rose-400';
+      badgeCls = 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+      advice = 'Áp dụng lộ trình Fat Loss & Rehab giảm áp lực khớp, kiểm soát calo chặt theo tuần.';
+    }
+  }
+
+  let bodyFatLabel = 'Chưa đo';
+  if (bodyFatPct !== undefined) {
+    if (isFemale) {
+      bodyFatLabel =
+        bodyFatPct < 18
+          ? 'Rất khô (VĐV Nữ)'
+          : bodyFatPct <= 24
+          ? 'Săn chắc lý tưởng (Nữ)'
+          : bodyFatPct <= 29
+          ? 'Trung bình (Nữ)'
+          : 'Mỡ cao — Cần giảm (Nữ)';
+    } else {
+      bodyFatLabel =
+        bodyFatPct < 12
+          ? 'Rất khô (VĐV Nam)'
+          : bodyFatPct <= 18
+          ? 'Săn chắc lý tưởng (Nam)'
+          : bodyFatPct <= 23
+          ? 'Trung bình (Nam)'
+          : 'Mỡ cao — Cần giảm (Nam)';
+    }
+  }
+
+  const whtr = waistCm && heightCm ? Math.round((waistCm / heightCm) * 100) / 100 : null;
+  let whtrLabel = 'Chưa có';
+  if (whtr !== null) {
+    const threshold = isFemale ? 0.48 : 0.5;
+    whtrLabel =
+      whtr < 0.42
+        ? 'Eo rất thon'
+        : whtr <= threshold
+        ? 'Tỷ lệ eo/cao chuẩn'
+        : whtr <= threshold + 0.06
+        ? 'Hơi tích mỡ bụng'
+        : 'Mỡ nội tạng cao';
+  }
+
+  const progressPct = Math.max(2, Math.min(98, Math.round(((bmi - 15) / 20) * 100)));
+
+  return {
+    bmi,
+    label,
+    color,
+    badgeCls,
+    idealRangeLabel,
+    idealWeightMin,
+    idealWeightMax,
+    progressPct,
+    bodyFatLabel,
+    whtr,
+    whtrLabel,
+    advice,
+  };
+}
+
 export function getLatestMetric(member: Member) {
   if (!member.metrics || member.metrics.length === 0) return null;
   return member.metrics[member.metrics.length - 1];

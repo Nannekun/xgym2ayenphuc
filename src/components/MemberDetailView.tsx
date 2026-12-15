@@ -29,6 +29,7 @@ import {
 } from '../data/nutritionLibrary';
 import { TrainingStyleGuideCard } from './TrainingStyleGuideCard';
 import { ExerciseVisualPreview } from './ExerciseVisualPreview';
+import { BodyProportionVisual } from './BodyProportionVisual';
 import {
   LineChart,
   Line,
@@ -57,7 +58,16 @@ interface Props {
   onUpdateMember: (id: string, payload: Partial<Member>) => Promise<void>;
   onAddMetric: (
     id: string,
-    payload: { date: string; weightKg: number; bodyFatPct: number; muscleMassKg: number; waistCm: number; note?: string }
+    payload: {
+      date: string;
+      weightKg: number;
+      bodyFatPct: number;
+      muscleMassKg: number;
+      waistCm: number;
+      chestCm?: number;
+      hipCm?: number;
+      note?: string;
+    }
   ) => Promise<void>;
   onDeleteMember?: (id: string, name: string) => Promise<void>;
 }
@@ -82,6 +92,8 @@ export const MemberDetailView: React.FC<Props> = ({
     bodyFatPct: latest?.bodyFatPct ?? 20,
     muscleMassKg: latest?.muscleMassKg ?? 30,
     waistCm: latest?.waistCm ?? 82,
+    chestCm: latest?.chestCm ?? '',
+    hipCm: latest?.hipCm ?? '',
     note: '',
   });
 
@@ -252,6 +264,8 @@ export const MemberDetailView: React.FC<Props> = ({
       bodyFatPct: Number(metricForm.bodyFatPct),
       muscleMassKg: Number(metricForm.muscleMassKg),
       waistCm: Number(metricForm.waistCm),
+      chestCm: metricForm.chestCm ? Number(metricForm.chestCm) : undefined,
+      hipCm: metricForm.hipCm ? Number(metricForm.hipCm) : undefined,
       note: metricForm.note,
     });
     setMetricForm((prev) => ({ ...prev, note: '' }));
@@ -465,7 +479,11 @@ export const MemberDetailView: React.FC<Props> = ({
 
       {/* SUBTAB 1: METRICS & PROGRESS */}
       {subTab === 'metrics' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="space-y-6">
+          {/* Dynamic Body Proportion Visual + Separate Male/Female Automatic BMI */}
+          <BodyProportionVisual member={member} />
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             {/* Current vs Target Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -575,6 +593,28 @@ export const MemberDetailView: React.FC<Props> = ({
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
                   />
                 </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Vòng ngực (cm)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={metricForm.chestCm}
+                    onChange={(e) => setMetricForm({ ...metricForm, chestCm: e.target.value })}
+                    placeholder="Tùy chọn"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Vòng mông (cm)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={metricForm.hipCm}
+                    onChange={(e) => setMetricForm({ ...metricForm, hipCm: e.target.value })}
+                    placeholder="Tùy chọn"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                  />
+                </div>
               </div>
               <div>
                 <label className="block text-xs text-slate-400 mb-1">Nhận xét của PT</label>
@@ -594,6 +634,7 @@ export const MemberDetailView: React.FC<Props> = ({
               Lưu lần đo mới
             </button>
           </form>
+          </div>
         </div>
       )}
 

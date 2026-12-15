@@ -14,6 +14,7 @@ import { GOAL_LABELS, getLatestMetric } from '../utils/nutrition';
 import { TrainingStyleGuideCard } from './TrainingStyleGuideCard';
 import { findExerciseByName } from '../data/exerciseLibrary';
 import { ExerciseVisualPreview } from './ExerciseVisualPreview';
+import { BodyProportionVisual } from './BodyProportionVisual';
 
 interface Props {
   members: Member[];
@@ -130,6 +131,9 @@ export const MemberPortalView: React.FC<Props> = ({ members, lockedMemberId, onU
           </div>
         </div>
       </div>
+
+      {/* Member's Body Proportion Visual & Automatic Gender-Specific BMI */}
+      <BodyProportionVisual member={member} />
 
       {/* Member's Training Style Explanation & Role Models */}
       <TrainingStyleGuideCard styleType={member.goalType} />

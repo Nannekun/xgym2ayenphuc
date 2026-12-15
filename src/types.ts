@@ -18,6 +18,8 @@ export interface BodyMetric {
   bodyFatPct: number;
   muscleMassKg: number;
   waistCm: number;
+  chestCm?: number;
+  hipCm?: number;
   note?: string;
 }
 
