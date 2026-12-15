@@ -7,6 +7,7 @@ import {
   Dumbbell,
   CheckCircle2,
   AlertTriangle,
+  Cloud,
 } from 'lucide-react';
 import type { AppState, GymSettings, Member, RoleMode } from './types';
 import { api } from './api';
@@ -46,6 +47,17 @@ export default function App() {
 
   useEffect(() => {
     loadState();
+    const unsub = api.subscribeState(
+      (liveData) => {
+        setState(liveData);
+        setLoading(false);
+        setError(null);
+      },
+      () => {
+        // Fallback already handled by loadState
+      }
+    );
+    return () => unsub();
   }, [loadState]);
 
   const handleScan = async (deviceUserId: string, source: 'fingerprint' | 'manual' = 'fingerprint') => {
@@ -160,6 +172,12 @@ export default function App() {
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   {insideCount}/{state.settings.maxCapacity} đang tập
                 </span>
+                {api.isCloudEnabled && (
+                  <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                    <Cloud className="w-3 h-3" />
+                    Firebase Cloud
+                  </span>
+                )}
               </div>
               <div className="text-[11px] text-slate-400">Quản lý lưu lượng &amp; Cá nhân hóa học viên</div>
             </div>

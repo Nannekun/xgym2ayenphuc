@@ -1,14 +1,15 @@
+import { doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
 import type { AppState, GymSettings, Member } from '../types';
 import { createClientSeed } from './data/seed';
 import { daysUntilDate } from './utils/nutrition';
+import { firestoreDb, isFirebaseConfigured } from './firebaseConfig';
 
 const STORAGE_KEY = 'xgym_pro_fitness_state_v1';
+const GYM_DOC_COLLECTION = 'gyms';
+const GYM_DOC_ID = 'xgym2ayenphuc';
 
-// Use local Express API only when running on localhost dev server;
-// on GitHub Pages / static hosting, operate seamlessly with localStorage.
-function isLocalhost() {
-  if (typeof window === 'undefined') return false;
-  return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+function sanitizeForFirestore<T>(data: T): T {
+  return JSON.parse(JSON.stringify(data));
 }
 
 function readLocalState(): AppState {
@@ -24,45 +25,66 @@ function readLocalState(): AppState {
 }
 
 function writeLocalState(state: AppState) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // ignore storage quota errors
+  }
 }
 
-async function tryLocalApi<T>(url: string, options?: RequestInit): Promise<T | null> {
-  if (!isLocalhost()) return null;
-  try {
-    const res = await fetch(url, {
-      headers: { 'Content-Type': 'application/json' },
-      ...options,
-    });
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      throw new Error(errData.error || 'Lỗi máy chủ');
+async function readState(): Promise<AppState> {
+  if (firestoreDb) {
+    const ref = doc(firestoreDb, GYM_DOC_COLLECTION, GYM_DOC_ID);
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const data = snap.data() as AppState;
+      writeLocalState(data);
+      return data;
     }
-    return (await res.json()) as T;
-  } catch (err: any) {
-    // If server returned a domain error (like 404 fingerprint ID not found), rethrow it
-    if (err instanceof Error && !err.message.includes('Failed to fetch')) {
-      throw err;
-    }
-    return null;
+    const seed = sanitizeForFirestore(createClientSeed());
+    await setDoc(ref, seed);
+    writeLocalState(seed);
+    return seed;
+  }
+  return readLocalState();
+}
+
+async function persistState(state: AppState): Promise<void> {
+  const clean = sanitizeForFirestore(state);
+  writeLocalState(clean);
+  if (firestoreDb) {
+    const ref = doc(firestoreDb, GYM_DOC_COLLECTION, GYM_DOC_ID);
+    await setDoc(ref, clean);
   }
 }
 
 export const api = {
+  isCloudEnabled: isFirebaseConfigured,
+
   async getState(): Promise<AppState> {
-    const remote = await tryLocalApi<AppState>('/api/state');
-    if (remote) return remote;
-    return readLocalState();
+    return readState();
+  },
+
+  subscribeState(onChange: (state: AppState) => void, onError?: (err: Error) => void): () => void {
+    if (!firestoreDb) return () => {};
+    const ref = doc(firestoreDb, GYM_DOC_COLLECTION, GYM_DOC_ID);
+    return onSnapshot(
+      ref,
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as AppState;
+          writeLocalState(data);
+          onChange(data);
+        }
+      },
+      (err) => {
+        if (onError) onError(err);
+      }
+    );
   },
 
   async createMember(payload: Record<string, unknown>): Promise<Member> {
-    const remote = await tryLocalApi<Member>('/api/members', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
-    if (remote) return remote;
-
-    const db = readLocalState();
+    const db = await readState();
     const deviceUserId =
       String(payload.deviceUserId || '').trim() ||
       String(Math.max(100, ...db.members.map((m) => Number.parseInt(m.deviceUserId, 10) || 100)) + 1);
@@ -126,22 +148,16 @@ export const api = {
     };
 
     db.members.unshift(member);
-    writeLocalState(db);
+    await persistState(db);
     return member;
   },
 
   async updateMember(id: string, payload: Partial<Member>): Promise<Member> {
-    const remote = await tryLocalApi<Member>(`/api/members/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    });
-    if (remote) return remote;
-
-    const db = readLocalState();
+    const db = await readState();
     const idx = db.members.findIndex((m) => m.id === id);
     if (idx === -1) throw new Error('Không tìm thấy học viên');
     db.members[idx] = { ...db.members[idx], ...payload, id };
-    writeLocalState(db);
+    await persistState(db);
     return db.members[idx];
   },
 
@@ -149,29 +165,17 @@ export const api = {
     id: string,
     payload: { date: string; weightKg: number; bodyFatPct: number; muscleMassKg: number; waistCm: number; note?: string }
   ): Promise<Member> {
-    const remote = await tryLocalApi<Member>(`/api/members/${id}/metrics`, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    });
-    if (remote) return remote;
-
-    const db = readLocalState();
+    const db = await readState();
     const member = db.members.find((m) => m.id === id);
     if (!member) throw new Error('Không tìm thấy học viên');
     member.metrics.push({ id: 'm-' + Date.now(), ...payload });
     member.metrics.sort((a, b) => a.date.localeCompare(b.date));
-    writeLocalState(db);
+    await persistState(db);
     return member;
   },
 
   async scanAttendance(deviceUserId: string, source: 'fingerprint' | 'manual' = 'fingerprint') {
-    const remote = await tryLocalApi<{ blocked: boolean; log: any; member: Member }>('/api/attendance/scan', {
-      method: 'POST',
-      body: JSON.stringify({ deviceUserId, source }),
-    });
-    if (remote) return remote;
-
-    const db = readLocalState();
+    const db = await readState();
     const member = db.members.find(
       (m) => String(m.deviceUserId).trim() === String(deviceUserId).trim() || m.id === deviceUserId
     );
@@ -196,7 +200,7 @@ export const api = {
       };
       db.attendanceLogs.unshift(blockedLog);
       db.attendanceLogs = db.attendanceLogs.slice(0, 100);
-      writeLocalState(db);
+      await persistState(db);
       return { blocked: true, log: blockedLog, member };
     }
 
@@ -235,18 +239,12 @@ export const api = {
 
     db.attendanceLogs.unshift(log);
     db.attendanceLogs = db.attendanceLogs.slice(0, 100);
-    writeLocalState(db);
+    await persistState(db);
     return { blocked: false, log, member };
   },
 
   async importCsv(csvText: string): Promise<{ imported: number; skipped: number }> {
-    const remote = await tryLocalApi<{ imported: number; skipped: number }>('/api/attendance/import-csv', {
-      method: 'POST',
-      body: JSON.stringify({ csvText }),
-    });
-    if (remote) return remote;
-
-    const db = readLocalState();
+    const db = await readState();
     const lines = csvText
       .split(/\r?\n/)
       .map((l) => l.trim())
@@ -287,29 +285,20 @@ export const api = {
       imported++;
     }
     db.attendanceLogs = db.attendanceLogs.slice(0, 100);
-    writeLocalState(db);
+    await persistState(db);
     return { imported, skipped };
   },
 
   async updateSettings(payload: Partial<GymSettings>): Promise<GymSettings> {
-    const remote = await tryLocalApi<GymSettings>('/api/settings', {
-      method: 'PUT',
-      body: JSON.stringify(payload),
-    });
-    if (remote) return remote;
-
-    const db = readLocalState();
+    const db = await readState();
     db.settings = { ...db.settings, ...payload };
-    writeLocalState(db);
+    await persistState(db);
     return db.settings;
   },
 
   async resetDemo(): Promise<AppState> {
-    const remote = await tryLocalApi<AppState>('/api/reset', { method: 'POST' });
-    if (remote) return remote;
-
     const initial = createClientSeed();
-    writeLocalState(initial);
+    await persistState(initial);
     return initial;
   },
 };
