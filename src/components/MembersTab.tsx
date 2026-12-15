@@ -7,6 +7,10 @@ import {
   ChevronRight,
   X,
   Fingerprint,
+  Trash2,
+  KeyRound,
+  Copy,
+  Check,
 } from 'lucide-react';
 import type { ActivityLevel, GoalType, Member } from '../types';
 import {
@@ -20,29 +24,42 @@ import {
 
 interface Props {
   members: Member[];
+  isAdmin: boolean;
+  ptNames: string[];
   inactiveAlertDays: number;
   onSelectMember: (member: Member) => void;
   onScan: (deviceUserId: string, source?: 'fingerprint' | 'manual') => Promise<void>;
   onCreateMember: (payload: Record<string, unknown>) => Promise<void>;
+  onDeleteMember?: (id: string, name: string) => Promise<void>;
+  onResetMemberPassword?: (id: string, newPwd: string) => Promise<void>;
 }
 
 export const MembersTab: React.FC<Props> = ({
   members,
+  isAdmin,
+  ptNames,
   inactiveAlertDays,
   onSelectMember,
   onScan,
   onCreateMember,
+  onDeleteMember,
+  onResetMemberPassword,
 }) => {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'inside' | 'expiring' | 'inactive'>('all');
   const [goalFilter, setGoalFilter] = useState<string>('all');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Member | null>(null);
+  const [pwdTarget, setPwdTarget] = useState<Member | null>(null);
+  const [newMemberPwd, setNewMemberPwd] = useState('123456');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Add member form state
   const [form, setForm] = useState({
     name: '',
     phone: '',
     deviceUserId: '',
+    password: '123456',
     gender: 'male' as 'male' | 'female',
     age: 26,
     heightCm: 170,
@@ -52,7 +69,7 @@ export const MembersTab: React.FC<Props> = ({
     initialWaistCm: 84,
     activityLevel: 'moderate' as ActivityLevel,
     membershipPlan: 'Gói 6 tháng + PT',
-    ptName: 'HLV Hoàng Nam',
+    ptName: ptNames[0] || 'Tự tập',
     goalType: 'fat_loss' as GoalType,
     goalSummary: '',
     targetWeightKg: 65,
@@ -156,13 +173,15 @@ export const MembersTab: React.FC<Props> = ({
           </select>
         </div>
 
-        <button
-          onClick={() => setShowAddModal(true)}
-          className="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-2 transition cursor-pointer shrink-0 self-start md:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          Thêm học viên mới
-        </button>
+        {isAdmin && (
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-4 py-2 rounded-xl flex items-center gap-2 transition cursor-pointer shrink-0 self-start md:self-auto"
+          >
+            <Plus className="w-4 h-4" />
+            Thêm học viên &amp; Cấp TK
+          </button>
+        )}
       </div>
 
       {/* Table */}
@@ -272,19 +291,42 @@ export const MembersTab: React.FC<Props> = ({
                     </td>
 
                     <td className="py-3.5 px-4 text-right">
-                      <div className="inline-flex items-center gap-2">
-                        <button
-                          onClick={() => onScan(m.deviceUserId, 'manual')}
-                          title={m.isInsideGym ? 'Check-out' : 'Check-in'}
-                          className={`text-xs px-2.5 py-1.5 rounded-lg border transition cursor-pointer flex items-center gap-1 ${
-                            m.isInsideGym
-                              ? 'bg-rose-500/15 text-rose-300 border-rose-500/30 hover:bg-rose-500/25'
-                              : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
-                          }`}
-                        >
-                          {m.isInsideGym ? <LogOut className="w-3.5 h-3.5" /> : <LogIn className="w-3.5 h-3.5" />}
-                          {m.isInsideGym ? 'Ra' : 'Vào'}
-                        </button>
+                      <div className="inline-flex items-center gap-1.5">
+                        {isAdmin && (
+                          <button
+                            onClick={() => onScan(m.deviceUserId, 'manual')}
+                            title={m.isInsideGym ? 'Check-out' : 'Check-in'}
+                            className={`text-xs px-2.5 py-1.5 rounded-lg border transition cursor-pointer flex items-center gap-1 ${
+                              m.isInsideGym
+                                ? 'bg-rose-500/15 text-rose-300 border-rose-500/30 hover:bg-rose-500/25'
+                                : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
+                            }`}
+                          >
+                            {m.isInsideGym ? <LogOut className="w-3.5 h-3.5" /> : <LogIn className="w-3.5 h-3.5" />}
+                            {m.isInsideGym ? 'Ra' : 'Vào'}
+                          </button>
+                        )}
+                        {isAdmin && onResetMemberPassword && (
+                          <button
+                            onClick={() => {
+                              setPwdTarget(m);
+                              setNewMemberPwd(m.password || '123456');
+                            }}
+                            title="Cấp / Đổi mật khẩu học viên"
+                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-amber-600/30 text-amber-300 transition cursor-pointer"
+                          >
+                            <KeyRound className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        {isAdmin && onDeleteMember && (
+                          <button
+                            onClick={() => setDeleteTarget(m)}
+                            title="Xóa học viên"
+                            className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/30 text-rose-400 transition cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                         <button
                           onClick={() => onSelectMember(m)}
                           className="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white transition cursor-pointer inline-flex items-center gap-1"
@@ -355,9 +397,27 @@ export const MembersTab: React.FC<Props> = ({
                 </div>
                 <div>
                   <label className="block text-xs text-slate-400 mb-1">PT phụ trách</label>
-                  <input
+                  <select
                     value={form.ptName}
                     onChange={(e) => setForm({ ...form, ptName: e.target.value })}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-indigo-500"
+                  >
+                    <option value="Tự tập">Tự tập (Không có PT)</option>
+                    {ptNames.map((pt) => (
+                      <option key={pt} value={pt}>
+                        {pt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-xs text-slate-400 mb-1">
+                    Mật khẩu đăng nhập cấp cho học viên (mặc định: 123456)
+                  </label>
+                  <input
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    placeholder="123456"
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-indigo-500"
                   />
                 </div>
@@ -471,6 +531,110 @@ export const MembersTab: React.FC<Props> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Member Account & Password Modal (Admin only) */}
+      {pwdTarget && onResetMemberPassword && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <KeyRound className="w-4 h-4 text-amber-400" />
+                Tài khoản đăng nhập học viên
+              </h3>
+              <button onClick={() => setPwdTarget(null)} className="text-slate-400 hover:text-white cursor-pointer">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-slate-400">Học viên:</span>
+                <span className="text-white font-semibold">{pwdTarget.name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Tên đăng nhập (ID vân tay):</span>
+                <code className="text-indigo-300 font-bold">{pwdTarget.deviceUserId}</code>
+              </div>
+              {pwdTarget.phone && (
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Hoặc đăng nhập bằng SĐT:</span>
+                  <code className="text-indigo-300">{pwdTarget.phone}</code>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span className="text-slate-400">Mật khẩu hiện tại:</span>
+                <code className="text-amber-300 font-bold">{pwdTarget.password || '123456'}</code>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-xs text-slate-400">Đặt lại mật khẩu mới</label>
+              <input
+                value={newMemberPwd}
+                onChange={(e) => setNewMemberPwd(e.target.value)}
+                placeholder="Nhập mật khẩu mới..."
+                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const text = `Thông tin đăng nhập XGYM PRO FITNESS (https://xgym2ayenphuc.web.app)\nHọc viên: ${pwdTarget.name}\nTài khoản: ${pwdTarget.deviceUserId}\nMật khẩu: ${newMemberPwd}`;
+                  navigator.clipboard.writeText(text);
+                  setCopiedId(pwdTarget.id);
+                  setTimeout(() => setCopiedId(null), 2000);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer"
+              >
+                {copiedId === pwdTarget.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedId === pwdTarget.id ? 'Đã copy gửi Zalo' : 'Copy gửi Zalo'}
+              </button>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  await onResetMemberPassword(pwdTarget.id, newMemberPwd);
+                  setPwdTarget(null);
+                }}
+                className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer"
+              >
+                Lưu mật khẩu
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Member Confirmation Modal (Admin only) */}
+      {deleteTarget && onDeleteMember && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-rose-500/30 rounded-2xl w-full max-w-md p-6 space-y-4">
+            <h3 className="text-base font-bold text-white">Xác nhận xóa học viên?</h3>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Bạn chắc chắn muốn xóa học viên <strong className="text-white">{deleteTarget.name}</strong> (ID vân tay{' '}
+              <code className="text-rose-300">#{deleteTarget.deviceUserId}</code>)? Tài khoản đăng nhập của học viên này sẽ bị thu hồi ngay lập tức và không thể truy cập hệ thống nữa.
+            </p>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                onClick={() => setDeleteTarget(null)}
+                className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                onClick={async () => {
+                  await onDeleteMember(deleteTarget.id, deleteTarget.name);
+                  setDeleteTarget(null);
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer"
+              >
+                Xóa học viên vĩnh viễn
+              </button>
+            </div>
           </div>
         </div>
       )}

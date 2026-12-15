@@ -32,9 +32,10 @@ interface Props {
   state: AppState;
   onScan: (deviceUserId: string, source?: 'fingerprint' | 'manual') => Promise<void>;
   onSelectMember: (member: Member) => void;
+  onCheckoutAll?: () => Promise<void>;
 }
 
-export const OverviewTab: React.FC<Props> = ({ state, onScan, onSelectMember }) => {
+export const OverviewTab: React.FC<Props> = ({ state, onScan, onSelectMember, onCheckoutAll }) => {
   const [scanInput, setScanInput] = useState('');
   const [scanning, setScanning] = useState(false);
 
@@ -178,11 +179,19 @@ export const OverviewTab: React.FC<Props> = ({ state, onScan, onSelectMember }) 
         <div className="lg:col-span-2 space-y-6">
           {/* Active members in gym */}
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between gap-2 mb-4">
               <div>
                 <h3 className="text-base font-semibold text-white">Học viên đang có mặt ({insideMembers.length})</h3>
                 <p className="text-xs text-slate-400">Bấm vào học viên để xem giáo án &amp; chế độ ăn, hoặc bấm Check-out khi ra về</p>
               </div>
+              {onCheckoutAll && insideMembers.length > 0 && (
+                <button
+                  onClick={onCheckoutAll}
+                  className="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-600/25 hover:text-rose-300 border border-slate-700 text-slate-300 transition cursor-pointer shrink-0"
+                >
+                  Chốt ca (Ra hết)
+                </button>
+              )}
             </div>
 
             {insideMembers.length === 0 ? (

@@ -36,6 +36,7 @@ import {
 
 interface Props {
   member: Member;
+  isAdmin: boolean;
   logs: AttendanceLog[];
   onBack: () => void;
   onUpdateMember: (id: string, payload: Partial<Member>) => Promise<void>;
@@ -43,14 +44,17 @@ interface Props {
     id: string,
     payload: { date: string; weightKg: number; bodyFatPct: number; muscleMassKg: number; waistCm: number; note?: string }
   ) => Promise<void>;
+  onDeleteMember?: (id: string, name: string) => Promise<void>;
 }
 
 export const MemberDetailView: React.FC<Props> = ({
   member,
+  isAdmin,
   logs,
   onBack,
   onUpdateMember,
   onAddMetric,
+  onDeleteMember,
 }) => {
   const [subTab, setSubTab] = useState<'metrics' | 'workout' | 'nutrition' | 'history'>('metrics');
   const [savedToast, setSavedToast] = useState<string | null>(null);
@@ -850,23 +854,39 @@ export const MemberDetailView: React.FC<Props> = ({
               </div>
             </div>
 
-            <div className="pt-3 border-t border-slate-800 space-y-2">
-              <div className="text-xs text-slate-400 flex items-center gap-1.5">
-                <CalendarPlus className="w-3.5 h-3.5 text-indigo-400" />
-                Gia hạn nhanh tại quầy
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {[1, 3, 6].map((m) => (
+            {isAdmin && (
+              <div className="pt-3 border-t border-slate-800 space-y-2">
+                <div className="text-xs text-slate-400 flex items-center gap-1.5">
+                  <CalendarPlus className="w-3.5 h-3.5 text-indigo-400" />
+                  Gia hạn nhanh tại quầy (Quyền Admin)
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {[1, 3, 6].map((m) => (
+                    <button
+                      key={m}
+                      onClick={() => handleExtendMembership(m)}
+                      className="py-2 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-medium text-white transition cursor-pointer"
+                    >
+                      +{m} tháng
+                    </button>
+                  ))}
+                </div>
+                {onDeleteMember && (
                   <button
-                    key={m}
-                    onClick={() => handleExtendMembership(m)}
-                    className="py-2 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-medium text-white transition cursor-pointer"
+                    onClick={async () => {
+                      if (window.confirm(`Xóa học viên ${member.name} (#${member.deviceUserId}) khỏi hệ thống?`)) {
+                        await onDeleteMember(member.id, member.name);
+                        onBack();
+                      }
+                    }}
+                    className="w-full mt-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 text-xs font-medium transition cursor-pointer flex items-center justify-center gap-1.5"
                   >
-                    +{m} tháng
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Xóa học viên khỏi hệ thống
                   </button>
-                ))}
+                )}
               </div>
-            </div>
+            )}
           </div>
 
           <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-5">

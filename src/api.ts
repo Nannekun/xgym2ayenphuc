@@ -105,6 +105,7 @@ export const api = {
     const member: Member = {
       id: 'mem-' + Date.now(),
       deviceUserId,
+      password: String(payload.password || '123456').trim() || '123456',
       name: String(payload.name || 'Học viên mới'),
       phone: String(payload.phone || ''),
       gender: (payload.gender as 'male' | 'female') || 'male',
@@ -172,6 +173,50 @@ export const api = {
     db.members[idx] = { ...db.members[idx], ...payload, id };
     await persistState(db);
     return db.members[idx];
+  },
+
+  async deleteMember(id: string): Promise<void> {
+    const db = await readState();
+    db.members = db.members.filter((m) => m.id !== id);
+    await persistState(db);
+  },
+
+  async resetMemberPassword(id: string, newPassword: string): Promise<void> {
+    if (newPassword.trim().length < 4) {
+      throw new Error('Mật khẩu cần ít nhất 4 ký tự.');
+    }
+    const db = await readState();
+    const member = db.members.find((m) => m.id === id);
+    if (!member) throw new Error('Không tìm thấy học viên');
+    member.password = newPassword.trim();
+    await persistState(db);
+  },
+
+  async checkoutAll(): Promise<number> {
+    const db = await readState();
+    const nowIso = new Date().toISOString();
+    let count = 0;
+    for (const m of db.members) {
+      if (m.isInsideGym) {
+        m.isInsideGym = false;
+        m.lastCheckOut = nowIso;
+        db.attendanceLogs.unshift({
+          id: 'log-' + Date.now() + '-' + count,
+          memberId: m.id,
+          memberName: m.name,
+          deviceUserId: m.deviceUserId,
+          action: 'check_out',
+          timestamp: nowIso,
+          source: 'manual',
+          status: 'ok',
+          note: 'Admin chốt ca cuối ngày',
+        });
+        count++;
+      }
+    }
+    db.attendanceLogs = db.attendanceLogs.slice(0, 100);
+    await persistState(db);
+    return count;
   },
 
   async addMetric(
@@ -406,7 +451,19 @@ export const api = {
 
   async deleteStaffAccount(id: string): Promise<void> {
     const db = await readState();
+    const target = (db.staffAccounts || []).find((s) => s.id === id);
+    if (target?.username === 'admin') {
+      throw new Error('Không thể xóa tài khoản Admin gốc.');
+    }
     db.staffAccounts = (db.staffAccounts || []).filter((s) => s.id !== id);
+    // Reassign any members who were assigned to the deleted PT
+    if (target && target.role === 'pt') {
+      db.members = db.members.map((m) =>
+        m.ptName.toLowerCase() === target.name.toLowerCase()
+          ? { ...m, ptName: 'Tự tập (Chưa gán PT)' }
+          : m
+      );
+    }
     await persistState(db);
   },
 

@@ -213,6 +213,29 @@ export default function App() {
         )
       : state.members;
 
+  const ptNames = (state.staffAccounts || [])
+    .filter((s) => s.role === 'pt' && s.active)
+    .map((s) => s.name);
+
+  const handleDeleteMember = async (id: string, name: string) => {
+    await api.deleteMember(id);
+    if (selectedMemberId === id) setSelectedMemberId(null);
+    await loadState();
+    showToast('ok', `Đã xóa học viên ${name} khỏi hệ thống`);
+  };
+
+  const handleResetMemberPassword = async (id: string, newPwd: string) => {
+    await api.resetMemberPassword(id, newPwd);
+    await loadState();
+    showToast('ok', 'Đã cập nhật mật khẩu học viên');
+  };
+
+  const handleCheckoutAll = async () => {
+    const count = await api.checkoutAll();
+    await loadState();
+    showToast('ok', `Đã chốt ca cuối ngày cho ${count} học viên`);
+  };
+
   const selectedMember = selectedMemberId
     ? visibleMembers.find((m) => m.id === selectedMemberId) || null
     : null;
@@ -360,14 +383,18 @@ export default function App() {
         ) : selectedMember ? (
           <MemberDetailView
             member={selectedMember}
+            isAdmin={session.role === 'admin'}
             logs={state.attendanceLogs}
             onBack={() => setSelectedMemberId(null)}
             onUpdateMember={handleUpdateMember}
             onAddMetric={handleAddMetric}
+            onDeleteMember={session.role === 'admin' ? handleDeleteMember : undefined}
           />
         ) : session.role === 'pt' ? (
           <MembersTab
             members={visibleMembers}
+            isAdmin={false}
+            ptNames={ptNames}
             inactiveAlertDays={state.settings.inactiveAlertDays}
             onSelectMember={(m) => setSelectedMemberId(m.id)}
             onScan={handleScan}
@@ -378,14 +405,19 @@ export default function App() {
             state={state}
             onScan={handleScan}
             onSelectMember={(m) => setSelectedMemberId(m.id)}
+            onCheckoutAll={handleCheckoutAll}
           />
         ) : activeTab === 'members' ? (
           <MembersTab
             members={state.members}
+            isAdmin={true}
+            ptNames={ptNames}
             inactiveAlertDays={state.settings.inactiveAlertDays}
             onSelectMember={(m) => setSelectedMemberId(m.id)}
             onScan={handleScan}
             onCreateMember={handleCreateMember}
+            onDeleteMember={handleDeleteMember}
+            onResetMemberPassword={handleResetMemberPassword}
           />
         ) : activeTab === 'accounts' ? (
           <AdminAccountsTab
@@ -396,10 +428,15 @@ export default function App() {
               await loadState();
               showToast('ok', `Đã cấp tài khoản cho ${payload.name}`);
             }}
-            onDeleteStaff={async (id: string) => {
+            onUpdateStaff={async (id: string, payload: Partial<StaffAccount>) => {
+              await api.updateStaffAccount(id, payload);
+              await loadState();
+              showToast('ok', 'Đã cập nhật tài khoản nhân sự');
+            }}
+            onDeleteStaff={async (id: string, name: string) => {
               await api.deleteStaffAccount(id);
               await loadState();
-              showToast('ok', 'Đã xóa tài khoản');
+              showToast('ok', `Đã xóa tài khoản ${name} và chuyển học viên về chưa gán PT`);
             }}
             onUpdateLeadStatus={async (leadId: string, status: TrialLead['status']) => {
               await api.updateLeadStatus(leadId, status);
