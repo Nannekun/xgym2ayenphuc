@@ -17,6 +17,7 @@ import {
 import type { GoalType, GymSettings } from '../types';
 import { GOAL_LABELS } from '../utils/nutrition';
 import { ChristmasLightsBar, ChristmasTreeSvg, SnowfallOverlay } from './ChristmasDecor';
+import { TrainingStyleGuideCard } from './TrainingStyleGuideCard';
 
 interface Props {
   settings: GymSettings;
@@ -48,6 +49,7 @@ export const PublicLandingPage: React.FC<Props> = ({
     preferredTime: 'Chiều (17:00 – 20:00)',
     note: '',
   });
+  const [selectedStylePreview, setSelectedStylePreview] = useState<GoalType>('fitness_toning');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -303,6 +305,36 @@ export const PublicLandingPage: React.FC<Props> = ({
             );
           })}
         </div>
+      </section>
+
+      {/* 7 Training Styles Interactive Showcase */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-14 w-full">
+        <div className="text-center max-w-2xl mx-auto mb-6">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white">
+            🏆 7 Phong Cách Luyện Tập Chuẩn Quốc Tế
+          </h2>
+          <p className="text-sm text-slate-400 mt-2">
+            Chọn phong cách bạn muốn theo đuổi để xem hình mẫu VĐV tiêu biểu, phương pháp tập và chiến lược dinh dưỡng tại XGYM FITNESS.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap justify-center gap-2 mb-6">
+          {(Object.entries(GOAL_LABELS) as [GoalType, (typeof GOAL_LABELS)[GoalType]][]).map(([key, meta]) => (
+            <button
+              key={key}
+              onClick={() => setSelectedStylePreview(key)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                selectedStylePreview === key
+                  ? 'bg-gradient-to-r from-red-700 to-amber-600 text-white border-amber-400/60 shadow-lg shadow-red-900/30'
+                  : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-700'
+              }`}
+            >
+              {meta.label}
+            </button>
+          ))}
+        </div>
+
+        <TrainingStyleGuideCard styleType={selectedStylePreview} />
       </section>
 
       {/* Christmas Free Trial Lead Capture Section */}

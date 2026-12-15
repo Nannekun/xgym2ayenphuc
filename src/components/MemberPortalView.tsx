@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { Member } from '../types';
 import { GOAL_LABELS, getLatestMetric } from '../utils/nutrition';
+import { TrainingStyleGuideCard } from './TrainingStyleGuideCard';
 
 interface Props {
   members: Member[];
@@ -125,6 +126,9 @@ export const MemberPortalView: React.FC<Props> = ({ members, lockedMemberId, onU
           </div>
         </div>
       </div>
+
+      {/* Member's Training Style Explanation & Role Models */}
+      <TrainingStyleGuideCard styleType={member.goalType} />
 
       {/* Today's Workout Checklist */}
       <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-4">

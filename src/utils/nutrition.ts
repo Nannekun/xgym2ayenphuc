@@ -5,6 +5,11 @@ export interface StyleMeta {
   color: string;
   bg: string;
   desc: string;
+  explanation: string;
+  visualLook: string;
+  roleModels: string[];
+  sampleSession: string;
+  ptFocus: string;
   trainingMethod: string;
   nutritionMethod: string;
 }
@@ -15,6 +20,12 @@ export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
     color: 'text-sky-400',
     bg: 'bg-sky-500/15 border-sky-500/30 text-sky-300',
     desc: 'Dáng cân đối – Săn chắc, khỏe đẹp tự nhiên cho người đi làm & người mới',
+    explanation:
+      'Phong cách tập luyện cân bằng nhất dành cho số đông: không cần quá to cơ hay nâng tạ cực nặng, mà hướng tới cơ thể gọn gàng, tỷ lệ mỡ hợp lý, sức khỏe tim mạch tốt và duy trì bền vững quanh năm.',
+    visualLook: 'Vóc dáng thanh thoát, cơ săn chắc tự nhiên, bụng gọn, mặc đồ công sở hay đồ thể thao đều đẹp.',
+    roleModels: ['Zac Efron', 'Pamela Reif', 'Chloe Ting', 'Chi Pu (dáng săn gọn)'],
+    sampleSession: '30–40 phút tạ máy & tạ đơn toàn thân (3×12–15 reps) + 20 phút đi bộ dốc/đạp xe Zone 2.',
+    ptFocus: 'Độ đều đặn 3 buổi/tuần, giảm dần vòng eo & giữ thể lực khỏe khoắn.',
     trainingMethod: '10–15 reps · Nghỉ 60s · Kết hợp tạ vừa + Cardio giữ tim mạch',
     nutritionMethod: 'Cân bằng / giảm nhẹ ~200 kcal · Đạm 1.8g/kg · Dễ áp dụng hàng ngày',
   },
@@ -23,6 +34,12 @@ export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
     color: 'text-emerald-400',
     bg: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300',
     desc: 'Thể hình – Xây cơ thẩm mỹ tối đa độ dày & cắt nét từng nhóm cơ',
+    explanation:
+      'Tập trung tối đa vào phì đại cơ bắp (Hypertrophy) và sự cân đối thẩm mỹ giữa các nhóm cơ: ngực dày, lưng xô rộng chữ V, vai 3D, tay to và đùi cắt nét. Luôn có 2 giai đoạn rõ ràng: Bulk (xây cơ) và Cut (xiết mỡ lộ cơ).',
+    visualLook: 'Khung vai rộng, lưng chữ V, cơ bắp căng tròn, tách múi rõ ràng và tỷ lệ mỡ thấp (10–14% nam).',
+    roleModels: ['Chris Bumstead (CBum — 6× Mr. Olympia)', 'Arnold Schwarzenegger', 'Phạm Văn Mách'],
+    sampleSession: 'Chia Push / Pull / Legs: 4–5 bài/buổi, 3–4 hiệp × 8–12 reps, kiểm soát nhịp hạ chậm & siết cơ.',
+    ptFocus: 'Khối lượng cơ nạc trên InBody, tăng dần mức tạ/số reps (Progressive Overload) từng tuần.',
     trainingMethod: 'Hypertrophy 8–12 reps · Nghỉ 60–90s · Chia nhóm cơ Push / Pull / Legs',
     nutritionMethod: 'Dư sạch +300 kcal · Đạm cao 2.1g/kg · Chia 4–5 bữa đều đặn',
   },
@@ -31,6 +48,12 @@ export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
     color: 'text-orange-400',
     bg: 'bg-orange-500/15 border-orange-500/30 text-orange-300',
     desc: 'Sức mạnh tối đa – Chinh phục kỷ lục Big 3 (Squat, Bench, Deadlift)',
+    explanation:
+      'Môn thể thao sức mạnh thuần túy xoay quanh 3 bài nâng tạ kinh điển: Squat (gánh đùi), Bench Press (đẩy ngực) và Deadlift (kéo tạ nền). Mục tiêu hàng đầu là nâng mức tạ nặng nhất có thể (1RM) với kỹ thuật chuẩn xác và an toàn.',
+    visualLook: 'Thân hình dày dặn, cơ lõi (Core) và chuỗi sau cực khỏe, phong thái mạnh mẽ uy lực.',
+    roleModels: ['John Haack', 'Russell Orhii', 'Stefi Cohen', 'Jessica Buettner'],
+    sampleSession: '5 hiệp Squat/Bench/Deadlift nặng 2–5 reps (80–90% 1RM, nghỉ 3–4 phút) + 2–3 bài bổ trợ khớp.',
+    ptFocus: 'Kỹ thuật gồng bụng (Bracing), quỹ đạo thanh đòn, chỉ số RPE và tổng mức tạ Big 3.',
     trainingMethod: '1–5 reps nặng (80–95% 1RM) · Nghỉ 150–240s · Tối ưu kỹ thuật & thần kinh',
     nutritionMethod: 'Dư nhẹ +250 kcal · Tinh bột cao nạp glycogen · Đạm 1.9g/kg',
   },
@@ -39,6 +62,12 @@ export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
     color: 'text-indigo-400',
     bg: 'bg-indigo-500/15 border-indigo-500/30 text-indigo-300',
     desc: 'Vừa khỏe nặng như Powerlifter – Vừa dày đẹp như Bodybuilder',
+    explanation:
+      'Trường phái cực thịnh hành hiện nay kết hợp ưu điểm của cả 2 thế giới: đầu buổi tập nặng bài chính (Squat/Bench/Deadlift/Pull-up) để tăng sức mạnh thực thụ, cuối buổi tập cô lập bơm cơ để hình thể sắc nét thẩm mỹ.',
+    visualLook: 'Body dày, vai lưng đồ sộ, cơ bắp cứng cáp đi kèm mức tạ nâng thực tế cực ấn tượng.',
+    roleModels: ['Jeff Nippard', 'Larry Wheels', 'David Laid'],
+    sampleSession: 'Đầu buổi: 4 hiệp Bench Press nặng 4–6 reps (nghỉ 2.5 phút) → Sau buổi: 3–4 bài phụ 10–15 reps.',
+    ptFocus: 'Cân bằng giữa tiến độ mức tạ bài chính (Compound) và độ phát triển các nhóm cơ phụ.',
     trainingMethod: 'Bài chính 3–5 reps nặng + Bài phụ 10–15 reps bơm cơ thẩm mỹ',
     nutritionMethod: 'Dư +300 kcal · Carb cao quanh buổi tập · Đạm 2.0g/kg',
   },
@@ -47,6 +76,12 @@ export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
     color: 'text-pink-400',
     bg: 'bg-pink-500/15 border-pink-500/30 text-pink-300',
     desc: 'Nữ: Vòng 3 căng tròn – Eo đồng hồ cát – Lưng vai mảnh mai',
+    explanation:
+      'Phong cách được yêu thích nhất của hội viên nữ hiện đại: ưu tiên 2–3 buổi/tuần điêu khắc cơ mông (mông trên, mông giữa, lấp hõm hông) kết hợp lưng thon, vai gọn và hóp bụng sâu (Vacuum) mà không làm thô đùi trước hay to eo.',
+    visualLook: 'Đường cong chữ S đồng hồ cát, vòng 3 cao căng, eo thắt gọn, lưng & bắp tay sau mảnh mai săn chắc.',
+    roleModels: ['Lauralie Chapados (Ms. Bikini Olympia)', 'Hanna Öberg', 'Sommer Ray'],
+    sampleSession: 'Hip Thrust 4×10–12 + RDL 4×12 + Step-Up bục cao + Mở đùi ngả trước + Cardio dốc 12-3-30.',
+    ptFocus: 'Số đo vòng 3 / vòng eo (tỷ lệ WHR), cảm nhận cơ mông (Mind-Muscle) và mức tạ Hip Thrust.',
     trainingMethod: 'Ưu tiên Hip Thrust, RDL, Step-up, Vacuum · 10–15 reps + Cardio 12-3-30',
     nutritionMethod: 'Eat Clean sạch quanh TDEE · Đạm 1.9g/kg · Tinh bột chậm & chất béo tốt',
   },
@@ -55,6 +90,12 @@ export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
     color: 'text-amber-400',
     bg: 'bg-amber-500/15 border-amber-500/30 text-amber-300',
     desc: 'Thể lực thực chiến – Sức bền chạy bộ, thể thao & Calisthenics linh hoạt',
+    explanation:
+      'Hướng tới cơ thể khỏe thực chiến, nhanh nhẹn, sức bền tim mạch cao và kiểm soát tốt trọng lượng cơ thể. Rất phù hợp với người chạy Marathon, chơi đá bóng/cầu lông/pickleball hoặc yêu thích xà đơn – xà kép (Calisthenics).',
+    visualLook: 'Thân hình săn chắc, ít mỡ thừa, cơ bắp gọn sắc nét chuẩn vận động viên điền kinh/bóng đá.',
+    roleModels: ['Cristiano Ronaldo', 'Chris Heria (Calisthenics)', 'Mat Fraser (CrossFit)'],
+    sampleSession: 'Squat 1 chân + Kettlebell Swing 4×20 + Xà đơn/Xà kép + 25–30 phút chạy Tempo / Đạp xe HIIT.',
+    ptFocus: 'Sức bền tim mạch, độ ổn định chân đơn, tốc độ hồi nhịp tim và phòng tránh chấn thương thể thao.',
     trainingMethod: 'Đa khớp, Kettlebell, xà đơn/kép, HIIT & Tempo Run · Nghỉ ngắn 45–60s',
     nutritionMethod: 'Tinh bột phức cao nạp sức bền · Đạm 1.7g/kg · Bù nước & điện giải',
   },
@@ -63,6 +104,12 @@ export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
     color: 'text-rose-400',
     bg: 'bg-rose-500/15 border-rose-500/30 text-rose-300',
     desc: 'Giảm mỡ chuyên sâu, sau sinh & Phục hồi chấn thương khớp/cột sống',
+    explanation:
+      'Thiết kế riêng cho người thừa cân nhiều, mẹ sau sinh bị tách cơ bụng hoặc người có tiền sử đau lưng dưới/khớp gối/cổ vai gáy. Ưu tiên tuyệt đối sự an toàn của khớp, phục hồi cơ lõi sâu và giảm mỡ bền vững không gây mệt mỏi.',
+    visualLook: 'Giảm rõ mỡ bụng & mỡ nội tạng, hết đau mỏi lưng/gối, cơ thể nhẹ nhàng và tràn đầy năng lượng.',
+    roleModels: ['Phương pháp Squat University (Dr. Aaron Horschig)', 'Y học Thể thao Phục hồi'],
+    sampleSession: 'Ổn định khớp gối/cột sống (Band, Dead Bug, Bird-Dog) + Máy tập cố định + 25 phút đi bộ dốc nhẹ.',
+    ptFocus: 'Giảm % mỡ & vòng eo an toàn (0.5–0.8kg/tuần), biên độ khớp không đau và chất lượng giấc ngủ.',
     trainingMethod: 'An toàn khớp, ổn định cơ lõi Core + Cardio Zone 2 / Đi bộ dốc',
     nutritionMethod: 'Thâm hụt ~450 kcal khoa học · Đạm cao 2.0g/kg giữ cơ · Giàu Omega-3',
   },

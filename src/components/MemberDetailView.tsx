@@ -27,6 +27,7 @@ import {
   MEAL_LIBRARY,
   type MealCategoryId,
 } from '../data/nutritionLibrary';
+import { TrainingStyleGuideCard } from './TrainingStyleGuideCard';
 import {
   LineChart,
   Line,
@@ -701,24 +702,9 @@ export const MemberDetailView: React.FC<Props> = ({
               </div>
             </div>
 
-            {/* Methodology Banner for Selected Training Style */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-              <div className="bg-slate-950/75 border border-indigo-500/25 rounded-xl p-3.5 text-xs">
-                <div className="font-semibold text-indigo-300 mb-1">
-                  🏋️ Phương pháp tập — {GOAL_LABELS[goalForm.goalType].label}
-                </div>
-                <p className="text-slate-300 leading-relaxed">
-                  {GOAL_LABELS[goalForm.goalType].trainingMethod}
-                </p>
-              </div>
-              <div className="bg-slate-950/75 border border-emerald-500/25 rounded-xl p-3.5 text-xs">
-                <div className="font-semibold text-emerald-300 mb-1">
-                  🥗 Chiến lược dinh dưỡng — {GOAL_LABELS[goalForm.goalType].label}
-                </div>
-                <p className="text-slate-300 leading-relaxed">
-                  {GOAL_LABELS[goalForm.goalType].nutritionMethod}
-                </p>
-              </div>
+            {/* Rich Training Style Guide Card (Explanation, Role Models, Sample Session, Methods) */}
+            <div className="pt-2">
+              <TrainingStyleGuideCard styleType={goalForm.goalType} />
             </div>
           </div>
 
