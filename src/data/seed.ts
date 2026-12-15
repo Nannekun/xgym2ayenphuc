@@ -32,7 +32,7 @@ export function createClientSeed(): AppState {
       deviceBrand: 'Máy vân tay cửa chính (ZKTeco / Ronald Jack)',
       deviceIp: '192.168.1.201',
       devicePort: 4370,
-      autoCheckoutHours: 2.5,
+      autoCheckoutHours: 1,
       inactiveAlertDays: 5,
     },
     members: [

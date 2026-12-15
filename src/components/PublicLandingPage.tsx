@@ -199,7 +199,9 @@ export const PublicLandingPage: React.FC<Props> = ({
                   </div>
                   <div>
                     <div className="text-xs text-slate-400 font-medium">Mật độ phòng tập trực tiếp</div>
-                    <div className="text-sm font-semibold text-white">Cập nhật từ cổng vân tay</div>
+                    <div className="text-sm font-semibold text-white">
+                      Cổng vân tay · Tự động check-out sau {settings.autoCheckoutHours || 1}h
+                    </div>
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">

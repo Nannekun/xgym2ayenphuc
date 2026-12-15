@@ -182,7 +182,9 @@ export const OverviewTab: React.FC<Props> = ({ state, onScan, onSelectMember, on
             <div className="flex items-center justify-between gap-2 mb-4">
               <div>
                 <h3 className="text-base font-semibold text-white">Học viên đang có mặt ({insideMembers.length})</h3>
-                <p className="text-xs text-slate-400">Bấm vào học viên để xem giáo án &amp; chế độ ăn, hoặc bấm Check-out khi ra về</p>
+                <p className="text-xs text-slate-400">
+                  Tự động check-out sau <strong className="text-red-300">{state.settings.autoCheckoutHours || 1} tiếng</strong> kể từ lúc check-in để hiển thị chính xác lượng người đang tập
+                </p>
               </div>
               {onCheckoutAll && insideMembers.length > 0 && (
                 <button
@@ -227,10 +229,25 @@ export const OverviewTab: React.FC<Props> = ({ state, onScan, onSelectMember, on
                               </span>
                             )}
                           </div>
-                          <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-3">
+                          <div className="text-xs text-slate-400 mt-0.5 flex items-center gap-3 flex-wrap">
                             <span className="flex items-center gap-1">
                               <Clock className="w-3 h-3" /> Vào lúc {formatTimeShort(m.lastCheckIn)}
                             </span>
+                            {m.lastCheckIn && (() => {
+                              const minsLeft = Math.max(
+                                0,
+                                Math.round(
+                                  ((state.settings.autoCheckoutHours || 1) * 3600000 -
+                                    (Date.now() - new Date(m.lastCheckIn).getTime())) /
+                                    60000
+                                )
+                              );
+                              return (
+                                <span className="text-[11px] text-amber-300/90">
+                                  · Tự ra sau {minsLeft} phút
+                                </span>
+                              );
+                            })()}
                             <span>PT: {m.ptName}</span>
                           </div>
                         </div>

@@ -25,6 +25,11 @@ function ensureAuthDefaults(data: AppState): AppState {
   const fixedGymName = data.settings?.gymName?.includes('2A Yên Phúc')
     ? data.settings.gymName.replace('2A Yên Phúc', '27A Yên Phúc')
     : data.settings?.gymName || seed.settings.gymName;
+  // Default auto-checkout to 1 hour if previously set to legacy 2.5h default
+  const autoCheckoutHours =
+    !data.settings?.autoCheckoutHours || data.settings.autoCheckoutHours === 2.5
+      ? 1
+      : data.settings.autoCheckoutHours;
   const staffList = (data.staffAccounts && data.staffAccounts.length > 0 ? data.staffAccounts : seed.staffAccounts || []).map(
     (s) => (s.name.includes('2A Yên Phúc') ? { ...s, name: s.name.replace('2A Yên Phúc', '27A Yên Phúc') } : s)
   );
@@ -38,11 +43,63 @@ function ensureAuthDefaults(data: AppState): AppState {
   }));
   return {
     ...data,
-    settings: { ...data.settings, gymName: fixedGymName },
+    settings: { ...data.settings, gymName: fixedGymName, autoCheckoutHours },
     members: migratedMembers,
     staffAccounts: staffList,
     trialLeads: migratedLeads,
     memberActivities: data.memberActivities || [],
+  };
+}
+
+/**
+ * Pure helper: checks if any currently inside member has exceeded autoCheckoutHours (default 1h).
+ * Returns { state, checkedOutCount }.
+ */
+export function applyAutoCheckout(data: AppState): { state: AppState; checkedOutCount: number } {
+  const hours = data.settings?.autoCheckoutHours || 1;
+  const maxMs = hours * 60 * 60 * 1000;
+  const now = Date.now();
+  let checkedOutCount = 0;
+  const newLogs = [...(data.attendanceLogs || [])];
+
+  const updatedMembers = (data.members || []).map((m) => {
+    if (!m.isInsideGym || !m.lastCheckIn) return m;
+    const checkInMs = new Date(m.lastCheckIn).getTime();
+    if (Number.isNaN(checkInMs)) return m;
+    if (now - checkInMs >= maxMs) {
+      checkedOutCount++;
+      const autoOutIso = new Date(checkInMs + maxMs).toISOString();
+      newLogs.unshift({
+        id: `log-auto-${m.id}-${checkInMs}`,
+        memberId: m.id,
+        memberName: m.name,
+        deviceUserId: m.deviceUserId,
+        action: 'check_out',
+        timestamp: autoOutIso,
+        source: 'manual',
+        status: 'ok',
+        note: `Tự động check-out sau ${hours} giờ`,
+      });
+      return {
+        ...m,
+        isInsideGym: false,
+        lastCheckOut: autoOutIso,
+      };
+    }
+    return m;
+  });
+
+  if (checkedOutCount === 0) {
+    return { state: data, checkedOutCount: 0 };
+  }
+
+  return {
+    state: {
+      ...data,
+      members: updatedMembers,
+      attendanceLogs: newLogs.slice(0, 100),
+    },
+    checkedOutCount,
   };
 }
 
@@ -542,5 +599,14 @@ export const api = {
       idSet.has(a.id) ? { ...a, readByPt: true } : a
     );
     await persistState(db);
+  },
+
+  async sweepAutoCheckout(): Promise<number> {
+    const db = await readState();
+    const { state: next, checkedOutCount } = applyAutoCheckout(db);
+    if (checkedOutCount > 0) {
+      await persistState(next);
+    }
+    return checkedOutCount;
   },
 };

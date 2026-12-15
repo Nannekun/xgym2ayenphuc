@@ -19,7 +19,7 @@ import {
 import { formatDateTimeVi } from './utils/nutrition';
 import { SnowfallOverlay } from './components/ChristmasDecor';
 import type { AppState, AuthSession, GymSettings, Member, StaffAccount, TrialLead } from './types';
-import { api } from './api';
+import { api, applyAutoCheckout } from './api';
 import { OverviewTab } from './components/OverviewTab';
 import { MembersTab } from './components/MembersTab';
 import { MemberDetailView } from './components/MemberDetailView';
@@ -78,14 +78,21 @@ export default function App() {
 
   useEffect(() => {
     loadState();
+    // Run immediate sweep on mount + every 30s to auto-checkout anyone past 1 hour (autoCheckoutHours)
+    api.sweepAutoCheckout().catch(() => {});
+    const sweepTimer = setInterval(() => {
+      api.sweepAutoCheckout().catch(() => {});
+    }, 30000);
+
     const unsub = api.subscribeState(
       (liveData) => {
-        setState(liveData);
+        const { state: cleaned } = applyAutoCheckout(liveData);
+        setState(cleaned);
         setLoading(false);
         setError(null);
 
         // Real-time notification popup for PT & Admin when a member finishes an exercise or meal
-        const acts = liveData.memberActivities || [];
+        const acts = cleaned.memberActivities || [];
         if (seenActivityIdsRef.current === null) {
           seenActivityIdsRef.current = new Set(acts.map((a) => a.id));
         } else {
@@ -110,7 +117,10 @@ export default function App() {
       },
       () => {}
     );
-    return () => unsub();
+    return () => {
+      clearInterval(sweepTimer);
+      unsub();
+    };
   }, [loadState]);
 
   const handleLogin = async (identifier: string, password: string) => {
