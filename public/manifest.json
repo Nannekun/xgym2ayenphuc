@@ -1,16 +1,16 @@
 {
-  "name": "XGYM PRO FITNESS — 27A Yên Phúc",
-  "short_name": "XGYM PRO",
-  "description": "Hệ thống kiểm soát lưu lượng vân tay, theo dõi chỉ số và cá nhân hóa luyện tập & dinh dưỡng cho học viên XGYM PRO FITNESS.",
+  "name": "XGYM FITNESS — 27A Yên Phúc, TP. Vinh",
+  "short_name": "XGYM FITNESS",
+  "description": "Hệ thống kiểm soát lưu lượng vân tay, theo dõi chỉ số và cá nhân hóa luyện tập & dinh dưỡng cho học viên XGYM FITNESS — 27A Yên Phúc, TP. Vinh.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#020617",
-  "theme_color": "#4f46e5",
+  "theme_color": "#991b1b",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./xgym-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]

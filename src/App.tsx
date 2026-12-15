@@ -11,7 +11,9 @@ import {
   LogOut,
   KeyRound,
   ShieldCheck,
+  Snowflake,
 } from 'lucide-react';
+import { ChristmasLightsBar, SnowfallOverlay } from './components/ChristmasDecor';
 import type { AppState, AuthSession, GymSettings, Member, StaffAccount, TrialLead } from './types';
 import { api } from './api';
 import { OverviewTab } from './components/OverviewTab';
@@ -44,6 +46,7 @@ export default function App() {
   const [session, setSession] = useState<AuthSession | null>(() => readSavedSession());
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showPwdModal, setShowPwdModal] = useState(false);
+  const [snowEnabled, setSnowEnabled] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: 'ok' | 'warn'; text: string } | null>(null);
@@ -187,6 +190,8 @@ export default function App() {
         <PublicLandingPage
           settings={state.settings}
           insideCount={insideCount}
+          snowEnabled={snowEnabled}
+          onToggleSnow={() => setSnowEnabled((v) => !v)}
           onOpenLogin={() => setShowLoginModal(true)}
           onSubmitLead={async (payload) => {
             await api.submitTrialLead(payload);
@@ -250,13 +255,15 @@ export default function App() {
       : { label: 'Hội viên', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col relative">
+      <SnowfallOverlay enabled={snowEnabled} />
       {/* Authenticated Navbar */}
-      <header className="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+      <header className="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-red-900/40">
+        <ChristmasLightsBar />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30">
-              <Dumbbell className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl overflow-hidden ring-2 ring-amber-400/60 shadow-lg shadow-red-900/35 shrink-0 bg-[#5c0b0e]">
+              <img src="./xgym-logo.jpg" alt="XGYM FITNESS" className="w-full h-full object-cover" />
             </div>
             <div>
               <div className="font-bold text-white leading-tight flex items-center gap-2">
@@ -282,6 +289,17 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setSnowEnabled((v) => !v)}
+              title={snowEnabled ? 'Tắt tuyết rơi' : 'Bật tuyết rơi'}
+              className={`p-1.5 rounded-xl border transition cursor-pointer ${
+                snowEnabled
+                  ? 'bg-sky-500/15 border-sky-400/40 text-sky-300'
+                  : 'bg-slate-900 border-slate-800 text-slate-500'
+              }`}
+            >
+              <Snowflake className="w-3.5 h-3.5" />
+            </button>
             <button
               onClick={() => setShowPwdModal(true)}
               className="text-xs px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center gap-1.5 transition cursor-pointer"

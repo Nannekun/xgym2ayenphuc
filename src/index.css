@@ -21,3 +21,56 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #475569;
 }
+
+/* Christmas Snowfall & Twinkling Lights Animations */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(24px, 50vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(-16px, 108vh, 0) rotate(360deg);
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 1;
+    filter: brightness(1.25);
+  }
+  50% {
+    opacity: 0.45;
+    filter: brightness(0.8);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.snowflake {
+  position: fixed;
+  top: -10vh;
+  color: rgba(255, 255, 255, 0.85);
+  user-select: none;
+  pointer-events: none;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+}
+
+.twinkle-bulb {
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+
+.float-slow {
+  animation: floatSlow 3.5s ease-in-out infinite;
+}
