@@ -1,0 +1,566 @@
+// Realistic seed data for a 100-200 member Vietnamese gym with fingerprint door scanner
+
+function daysAgoIso(days, hour = 17, minute = 30) {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  d.setHours(hour, minute, 0, 0);
+  return d.toISOString();
+}
+
+function daysAgoDate(days) {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return d.toISOString().slice(0, 10);
+}
+
+function daysFromNowDate(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function minsAgoIso(mins) {
+  return new Date(Date.now() - mins * 60 * 1000).toISOString();
+}
+
+export function createInitialSeed() {
+  const members = [
+    {
+      id: 'mem-1',
+      deviceUserId: '101',
+      name: 'Nguyễn Minh Quân',
+      phone: '0903 412 889',
+      gender: 'male',
+      age: 29,
+      heightCm: 175,
+      activityLevel: 'moderate',
+      membershipPlan: 'Gói 12 tháng + PT 1:1',
+      expiryDate: daysFromNowDate(180),
+      ptName: 'HLV Hoàng Nam',
+      goalType: 'fat_loss',
+      goalSummary: 'Giảm 8kg mỡ bụng trong 3 tháng, giữ tối đa khối lượng cơ',
+      targetWeightKg: 72,
+      targetBodyFatPct: 16,
+      injuries: 'Hơi đau lưng dưới khi Deadlift nặng — ưu tiên Romanian Deadlift tạ nhẹ',
+      isInsideGym: true,
+      lastCheckIn: minsAgoIso(42),
+      lastCheckOut: daysAgoIso(2, 19, 10),
+      totalSessionsThisMonth: 14,
+      metrics: [
+        { id: 'm1-1', date: daysAgoDate(42), weightKg: 82.4, bodyFatPct: 24.8, muscleMassKg: 35.1, waistCm: 94, note: 'Đo InBody đầu vào' },
+        { id: 'm1-2', date: daysAgoDate(28), weightKg: 80.6, bodyFatPct: 23.2, muscleMassKg: 35.3, waistCm: 91, note: 'Tuân thủ ăn uống tốt' },
+        { id: 'm1-3', date: daysAgoDate(14), weightKg: 79.1, bodyFatPct: 21.9, muscleMassKg: 35.5, waistCm: 89, note: 'Tăng cường đi bộ dốc sau tập' },
+        { id: 'm1-4', date: daysAgoDate(2), weightKg: 77.8, bodyFatPct: 20.6, muscleMassKg: 35.7, waistCm: 87, note: 'Tiến độ vượt mục tiêu tuần' },
+      ],
+      workoutPlan: [
+        {
+          day: 'Thứ 2',
+          focus: 'Thân trên (Đẩy) + Cardio LISS',
+          exercises: [
+            { id: 'e1', name: 'Incline Dumbbell Press', sets: 4, reps: '10-12', weight: '20kg/tay', restSec: 90, completed: true },
+            { id: 'e2', name: 'Chest Press Machine', sets: 3, reps: '12', weight: '45kg', restSec: 60, completed: true },
+            { id: 'e3', name: 'Lateral Raise', sets: 4, reps: '15', weight: '7.5kg/tay', restSec: 45, completed: false },
+            { id: 'e4', name: 'Đi bộ dốc Incline 10%', sets: 1, reps: '25 phút', weight: 'Tốc độ 4.8', restSec: 0, completed: false },
+          ],
+        },
+        {
+          day: 'Thứ 4',
+          focus: 'Thân dưới (Chân + Mông)',
+          exercises: [
+            { id: 'e5', name: 'Leg Press 45°', sets: 4, reps: '12', weight: '100kg', restSec: 90, completed: false },
+            { id: 'e6', name: 'Goblet Squat', sets: 3, reps: '12', weight: '18kg', restSec: 60, completed: false },
+            { id: 'e7', name: 'Leg Curl Machine', sets: 3, reps: '15', weight: '35kg', restSec: 60, completed: false },
+          ],
+        },
+        {
+          day: 'Thứ 6',
+          focus: 'Thân trên (Kéo) + Core',
+          exercises: [
+            { id: 'e8', name: 'Lat Pulldown', sets: 4, reps: '10-12', weight: '50kg', restSec: 75, completed: false },
+            { id: 'e9', name: 'Seated Cable Row', sets: 3, reps: '12', weight: '45kg', restSec: 60, completed: false },
+            { id: 'e10', name: 'Plank', sets: 3, reps: '60 giây', weight: 'Bodyweight', restSec: 45, completed: false },
+          ],
+        },
+      ],
+      nutritionPlan: {
+        bmr: 1756,
+        tdee: 2546,
+        targetCalories: 2050,
+        proteinG: 165,
+        carbsG: 195,
+        fatG: 65,
+        waterLiters: 3.0,
+        notes: 'Cắt đồ uống có đường, ăn tối trước 20h, ưu tiên đạm nạc và rau xanh.',
+        meals: [
+          { id: 'n1', slot: 'Sáng', time: '07:30', foods: '3 trứng luộc + 2 lát bánh mì nguyên cám + cà phê đen không đường', calories: 420, proteinG: 28, carbsG: 36, fatG: 18, completed: true },
+          { id: 'n2', slot: 'Trưa', time: '12:00', foods: '180g ức gà áp chảo + 150g cơm gạo lứt + bông cải xanh luộc', calories: 580, proteinG: 52, carbsG: 58, fatG: 12, completed: true },
+          { id: 'n3', slot: 'Trước tập', time: '16:30', foods: '1 quả chuối + 1 muỗng Whey Protein', calories: 230, proteinG: 25, carbsG: 28, fatG: 2, completed: false },
+          { id: 'n4', slot: 'Tối', time: '19:30', foods: '180g cá hồi/bò nạc + 150g khoai lang + salad dầu ô liu', calories: 680, proteinG: 48, carbsG: 55, fatG: 26, completed: false },
+        ],
+      },
+    },
+    {
+      id: 'mem-2',
+      deviceUserId: '102',
+      name: 'Trần Thảo Vy',
+      phone: '0918 224 510',
+      gender: 'female',
+      age: 25,
+      heightCm: 162,
+      activityLevel: 'moderate',
+      membershipPlan: 'Gói 6 tháng + PT',
+      expiryDate: daysFromNowDate(65),
+      ptName: 'HLV Lan Anh',
+      goalType: 'muscle_gain',
+      goalSummary: 'Tăng cơ vòng 3, săn chắc vai lưng, tăng 3kg cân nặng sạch',
+      targetWeightKg: 52,
+      targetBodyFatPct: 21,
+      injuries: 'Không có chấn thương',
+      isInsideGym: true,
+      lastCheckIn: minsAgoIso(25),
+      lastCheckOut: daysAgoIso(1, 18, 45),
+      totalSessionsThisMonth: 16,
+      metrics: [
+        { id: 'm2-1', date: daysAgoDate(45), weightKg: 48.2, bodyFatPct: 22.0, muscleMassKg: 20.1, waistCm: 63, note: 'Người gầy, cần tăng đạm' },
+        { id: 'm2-2', date: daysAgoDate(20), weightKg: 49.0, bodyFatPct: 21.8, muscleMassKg: 20.6, waistCm: 63, note: 'Mức tạ Hip Thrust tăng tốt' },
+        { id: 'm2-3', date: daysAgoDate(3), weightKg: 49.8, bodyFatPct: 21.5, muscleMassKg: 21.2, waistCm: 63.5, note: 'Tăng 1.1kg cơ nạc' },
+      ],
+      workoutPlan: [
+        {
+          day: 'Thứ 2',
+          focus: 'Mông + Đùi sau (Glute Focus)',
+          exercises: [
+            { id: 'e2-1', name: 'Barbell Hip Thrust', sets: 4, reps: '10', weight: '50kg', restSec: 90, completed: true },
+            { id: 'e2-2', name: 'Romanian Deadlift', sets: 4, reps: '10', weight: '30kg', restSec: 75, completed: false },
+            { id: 'e2-3', name: 'Bulgarian Split Squat', sets: 3, reps: '12/chân', weight: '8kg/tay', restSec: 60, completed: false },
+          ],
+        },
+        {
+          day: 'Thứ 4',
+          focus: 'Lưng + Vai + Core',
+          exercises: [
+            { id: 'e2-4', name: 'Assisted Pull-up', sets: 4, reps: '10', weight: '-20kg', restSec: 75, completed: false },
+            { id: 'e2-5', name: 'Dumbbell Shoulder Press', sets: 3, reps: '12', weight: '6kg/tay', restSec: 60, completed: false },
+          ],
+        },
+      ],
+      nutritionPlan: {
+        bmr: 1225,
+        tdee: 1790,
+        targetCalories: 2050,
+        proteinG: 115,
+        carbsG: 245,
+        fatG: 65,
+        waterLiters: 2.3,
+        notes: 'Dư nhẹ 250 kcal/ngày. Bổ sung bữa phụ sau tập để phục hồi cơ.',
+        meals: [
+          { id: 'n2-1', slot: 'Sáng', time: '07:30', foods: 'Yến mạch + sữa tươi không đường + bơ đậu phộng + chuối', calories: 480, proteinG: 20, carbsG: 65, fatG: 16, completed: true },
+          { id: 'n2-2', slot: 'Trưa', time: '12:00', foods: '150g thịt bò xào nấm + 200g cơm trắng + canh rau', calories: 640, proteinG: 38, carbsG: 75, fatG: 18, completed: false },
+          { id: 'n2-3', slot: 'Sau tập', time: '18:30', foods: '1 muỗng Whey + 1 hũ sữa chua Hy Lạp + hạt óc chó', calories: 360, proteinG: 32, carbsG: 24, fatG: 14, completed: false },
+          { id: 'n2-4', slot: 'Tối', time: '20:00', foods: '150g cá basa nướng + 150g cơm + rau luộc', calories: 560, proteinG: 30, carbsG: 68, fatG: 16, completed: false },
+        ],
+      },
+    },
+    {
+      id: 'mem-3',
+      deviceUserId: '103',
+      name: 'Lê Hoàng Đức',
+      phone: '0987 651 203',
+      gender: 'male',
+      age: 36,
+      heightCm: 170,
+      activityLevel: 'light',
+      membershipPlan: 'Gói 3 tháng',
+      expiryDate: daysFromNowDate(5), // Sắp hết hạn!
+      ptName: 'Tự tập (Lễ tân theo dõi)',
+      goalType: 'maintenance',
+      goalSummary: 'Duy trì sức khỏe tim mạch, giảm đau mỏi cổ vai gáy dân văn phòng',
+      targetWeightKg: 68,
+      targetBodyFatPct: 19,
+      injuries: 'Thoái hóa nhẹ đốt sống cổ C5-C6',
+      isInsideGym: true,
+      lastCheckIn: minsAgoIso(18),
+      lastCheckOut: daysAgoIso(3, 19, 0),
+      totalSessionsThisMonth: 10,
+      metrics: [
+        { id: 'm3-1', date: daysAgoDate(30), weightKg: 70.5, bodyFatPct: 22.1, muscleMassKg: 31.2, waistCm: 86 },
+        { id: 'm3-2', date: daysAgoDate(5), weightKg: 69.4, bodyFatPct: 21.0, muscleMassKg: 31.5, waistCm: 84 },
+      ],
+      workoutPlan: [
+        {
+          day: 'Thứ 3',
+          focus: 'Full Body + Giãn cơ cổ vai',
+          exercises: [
+            { id: 'e3-1', name: 'Face Pull dây cáp', sets: 4, reps: '15', weight: '15kg', restSec: 45, completed: true },
+            { id: 'e3-2', name: 'Chest Supported Row', sets: 3, reps: '12', weight: '35kg', restSec: 60, completed: false },
+            { id: 'e3-3', name: 'Đạp xe kháng lực vừa', sets: 1, reps: '20 phút', weight: 'Level 6', restSec: 0, completed: false },
+          ],
+        },
+      ],
+      nutritionPlan: {
+        bmr: 1580,
+        tdee: 2170,
+        targetCalories: 2150,
+        proteinG: 135,
+        carbsG: 240,
+        fatG: 70,
+        waterLiters: 2.5,
+        notes: 'Hạn chế rượu bia cuối tuần, tăng rau xanh bữa trưa văn phòng.',
+        meals: [
+          { id: 'n3-1', slot: 'Sáng', time: '07:00', foods: 'Phở bò tái ít bánh nhiều thịt + trà xanh', calories: 480, proteinG: 30, carbsG: 55, fatG: 14 },
+          { id: 'n3-2', slot: 'Trưa', time: '12:00', foods: 'Cơm văn phòng (1 chén cơm + cá kho + rau luộc + canh)', calories: 680, proteinG: 40, carbsG: 80, fatG: 20 },
+          { id: 'n3-3', slot: 'Tối', time: '19:00', foods: 'Thịt luộc cuốn bánh tráng rau sống + 1 quả táo', calories: 620, proteinG: 42, carbsG: 65, fatG: 22 },
+        ],
+      },
+    },
+    {
+      id: 'mem-4',
+      deviceUserId: '104',
+      name: 'Phạm Quốc Bảo',
+      phone: '0932 778 901',
+      gender: 'male',
+      age: 23,
+      heightCm: 178,
+      activityLevel: 'active',
+      membershipPlan: 'Gói 12 tháng',
+      expiryDate: daysFromNowDate(240),
+      ptName: 'HLV Hoàng Nam',
+      goalType: 'muscle_gain',
+      goalSummary: 'Tăng từ 64kg lên 72kg, tăng sức mạnh Big 3 (Squat, Bench, Deadlift)',
+      targetWeightKg: 72,
+      targetBodyFatPct: 14,
+      injuries: 'Không',
+      isInsideGym: true,
+      lastCheckIn: minsAgoIso(65),
+      lastCheckOut: daysAgoIso(1, 20, 15),
+      totalSessionsThisMonth: 19,
+      metrics: [
+        { id: 'm4-1', date: daysAgoDate(60), weightKg: 64.0, bodyFatPct: 13.5, muscleMassKg: 31.8, waistCm: 76 },
+        { id: 'm4-2', date: daysAgoDate(30), weightKg: 66.2, bodyFatPct: 14.0, muscleMassKg: 33.1, waistCm: 77 },
+        { id: 'm4-3', date: daysAgoDate(4), weightKg: 68.1, bodyFatPct: 14.2, muscleMassKg: 34.4, waistCm: 78 },
+      ],
+      workoutPlan: [
+        {
+          day: 'Thứ 2',
+          focus: 'Ngực + Tay sau (Hypertrophy)',
+          exercises: [
+            { id: 'e4-1', name: 'Barbell Bench Press', sets: 4, reps: '8', weight: '65kg', restSec: 120, completed: true },
+            { id: 'e4-2', name: 'Dips có tạ', sets: 3, reps: '10', weight: '+10kg', restSec: 90, completed: true },
+            { id: 'e4-3', name: 'Cable Fly', sets: 3, reps: '15', weight: '15kg/bên', restSec: 60, completed: false },
+          ],
+        },
+      ],
+      nutritionPlan: {
+        bmr: 1710,
+        tdee: 2820,
+        targetCalories: 3150,
+        proteinG: 160,
+        carbsG: 420,
+        fatG: 90,
+        waterLiters: 3.5,
+        notes: 'Chia 5 bữa/ngày, uống Mass/Sinh tố yến mạch bơ đậu phộng buổi chiều.',
+        meals: [
+          { id: 'n4-1', slot: 'Sáng', time: '07:30', foods: '4 trứng ốp la + bánh mì bơ + 1 ly sữa tươi', calories: 680, proteinG: 36, carbsG: 65, fatG: 28 },
+          { id: 'n4-2', slot: 'Trưa', time: '12:00', foods: '250g cơm + 200g ức gà/bò + rau xào dầu ô liu', calories: 850, proteinG: 55, carbsG: 105, fatG: 22 },
+          { id: 'n4-3', slot: 'Phụ chiều', time: '16:00', foods: 'Sinh tố 80g yến mạch + 2 chuối + Whey + bơ đậu phộng', calories: 720, proteinG: 35, carbsG: 100, fatG: 20 },
+          { id: 'n4-4', slot: 'Tối', time: '20:00', foods: '250g cơm + 180g cá hồi/thịt nạc + canh', calories: 820, proteinG: 42, carbsG: 110, fatG: 22 },
+        ],
+      },
+    },
+    {
+      id: 'mem-5',
+      deviceUserId: '105',
+      name: 'Vũ Thị Mai Phương',
+      phone: '0909 551 342',
+      gender: 'female',
+      age: 33,
+      heightCm: 158,
+      activityLevel: 'light',
+      membershipPlan: 'Gói 6 tháng + PT',
+      expiryDate: daysFromNowDate(95),
+      ptName: 'HLV Lan Anh',
+      goalType: 'fat_loss',
+      goalSummary: 'Giảm cân sau sinh 6kg, phục hồi cơ lõi (Core/Pelvic floor)',
+      targetWeightKg: 53,
+      targetBodyFatPct: 24,
+      injuries: 'Tách cơ bụng nhẹ sau sinh — tránh gập bụng Crunch truyền thống',
+      isInsideGym: false,
+      lastCheckIn: daysAgoIso(7, 9, 15), // Nghỉ > 5 ngày -> cảnh báo!
+      lastCheckOut: daysAgoIso(7, 10, 30),
+      totalSessionsThisMonth: 5,
+      metrics: [
+        { id: 'm5-1', date: daysAgoDate(35), weightKg: 60.5, bodyFatPct: 31.2, muscleMassKg: 21.8, waistCm: 82 },
+        { id: 'm5-2', date: daysAgoDate(10), weightKg: 58.9, bodyFatPct: 29.8, muscleMassKg: 22.0, waistCm: 79 },
+      ],
+      workoutPlan: [
+        {
+          day: 'Thứ 3',
+          focus: 'Phục hồi Core + Thân dưới nhẹ',
+          exercises: [
+            { id: 'e5-1', name: 'Dead Bug (Kiểm soát hơi thở)', sets: 3, reps: '10/bên', weight: 'Bodyweight', restSec: 45 },
+            { id: 'e5-2', name: 'Glute Bridge', sets: 4, reps: '15', weight: 'Mini band', restSec: 45 },
+            { id: 'e5-3', name: 'Đi bộ máy nhẹ nhàng', sets: 1, reps: '25 phút', weight: 'Tốc độ 4.2', restSec: 0 },
+          ],
+        },
+      ],
+      nutritionPlan: {
+        bmr: 1275,
+        tdee: 1750,
+        targetCalories: 1450,
+        proteinG: 105,
+        carbsG: 145,
+        fatG: 48,
+        waterLiters: 2.2,
+        notes: 'Ăn đủ đạm để không bị mệt, chia nhỏ bữa, tránh ăn vặt buổi tối.',
+        meals: [
+          { id: 'n5-1', slot: 'Sáng', time: '07:30', foods: '2 trứng luộc + 1 củ khoai lang nhỏ + sữa hạt không đường', calories: 340, proteinG: 20, carbsG: 38, fatG: 12 },
+          { id: 'n5-2', slot: 'Trưa', time: '12:00', foods: '150g cá hấp/ức gà + 100g cơm gạo lứt + rau luộc', calories: 490, proteinG: 42, carbsG: 48, fatG: 14 },
+          { id: 'n5-3', slot: 'Tối', time: '18:30', foods: '150g tôm/đậu hũ + salad rau củ + dầu mè', calories: 460, proteinG: 38, carbsG: 36, fatG: 16 },
+        ],
+      },
+    },
+    {
+      id: 'mem-6',
+      deviceUserId: '106',
+      name: 'Đặng Tuấn Kiệt',
+      phone: '0974 118 654',
+      gender: 'male',
+      age: 42,
+      heightCm: 172,
+      activityLevel: 'light',
+      membershipPlan: 'Gói 6 tháng',
+      expiryDate: daysFromNowDate(3), // Sắp hết hạn!
+      ptName: 'HLV Minh Tuấn',
+      goalType: 'rehab',
+      goalSummary: 'Phục hồi khớp gối sau chấn thương đá bóng, giảm mỡ nội tạng',
+      targetWeightKg: 74,
+      targetBodyFatPct: 20,
+      injuries: 'Đứt bán phần dây chằng chéo trước gối phải (đã phục hồi 8 tháng)',
+      isInsideGym: false,
+      lastCheckIn: daysAgoIso(8, 17, 40), // Nghỉ > 5 ngày -> cảnh báo!
+      lastCheckOut: daysAgoIso(8, 18, 50),
+      totalSessionsThisMonth: 6,
+      metrics: [
+        { id: 'm6-1', date: daysAgoDate(40), weightKg: 81.0, bodyFatPct: 26.5, muscleMassKg: 32.5, waistCm: 95 },
+        { id: 'm6-2', date: daysAgoDate(12), weightKg: 79.2, bodyFatPct: 25.1, muscleMassKg: 32.8, waistCm: 92 },
+      ],
+      workoutPlan: [
+        {
+          day: 'Thứ 2',
+          focus: 'Ổn định khớp gối + Thân trên',
+          exercises: [
+            { id: 'e6-1', name: 'Terminal Knee Extension (Dây kháng lực)', sets: 3, reps: '15/chân', weight: 'Band trung bình', restSec: 45 },
+            { id: 'e6-2', name: 'Wall Sit (Giữ tĩnh)', sets: 3, reps: '40 giây', weight: 'Bodyweight', restSec: 60 },
+            { id: 'e6-3', name: 'Seated Chest Press', sets: 3, reps: '12', weight: '40kg', restSec: 60 },
+          ],
+        },
+      ],
+      nutritionPlan: {
+        bmr: 1650,
+        tdee: 2260,
+        targetCalories: 1900,
+        proteinG: 145,
+        carbsG: 190,
+        fatG: 62,
+        waterLiters: 2.8,
+        notes: 'Bổ sung Omega-3 hỗ trợ khớp, giảm tinh bột tinh chế buổi tối.',
+        meals: [
+          { id: 'n6-1', slot: 'Sáng', time: '07:00', foods: 'Bánh mì ốp la 2 trứng + cà phê ít sữa', calories: 420, proteinG: 22, carbsG: 48, fatG: 15 },
+          { id: 'n6-2', slot: 'Trưa', time: '12:00', foods: '180g thịt nạc/cá + 150g cơm + canh bí đỏ', calories: 660, proteinG: 48, carbsG: 72, fatG: 18 },
+          { id: 'n6-3', slot: 'Tối', time: '19:00', foods: '180g ức gà nướng + rau củ luộc + 1 quả bơ nhỏ', calories: 640, proteinG: 52, carbsG: 45, fatG: 24 },
+        ],
+      },
+    },
+    {
+      id: 'mem-7',
+      deviceUserId: '107',
+      name: 'Ngô Bảo Ngọc',
+      phone: '0905 339 778',
+      gender: 'female',
+      age: 27,
+      heightCm: 166,
+      activityLevel: 'active',
+      membershipPlan: 'Gói 12 tháng',
+      expiryDate: daysFromNowDate(210),
+      ptName: 'HLV Minh Tuấn',
+      goalType: 'endurance',
+      goalSummary: 'Chuẩn bị giải chạy Half Marathon 21km sub 2h05',
+      targetWeightKg: 54,
+      targetBodyFatPct: 19,
+      injuries: 'Thỉnh thoảng căng cơ bắp chân khi chạy dài',
+      isInsideGym: true,
+      lastCheckIn: minsAgoIso(12),
+      lastCheckOut: daysAgoIso(1, 7, 45),
+      totalSessionsThisMonth: 18,
+      metrics: [
+        { id: 'm7-1', date: daysAgoDate(30), weightKg: 55.2, bodyFatPct: 20.4, muscleMassKg: 23.6, waistCm: 65 },
+        { id: 'm7-2', date: daysAgoDate(4), weightKg: 54.6, bodyFatPct: 19.6, muscleMassKg: 23.9, waistCm: 64 },
+      ],
+      workoutPlan: [
+        {
+          day: 'Thứ 3',
+          focus: 'Sức bền chân + Core cho runner',
+          exercises: [
+            { id: 'e7-1', name: 'Single-Leg RDL', sets: 3, reps: '12/chân', weight: '8kg', restSec: 60 },
+            { id: 'e7-2', name: 'Calf Raise chậm', sets: 4, reps: '15', weight: '20kg', restSec: 45 },
+            { id: 'e7-3', name: 'Tempo Run trên máy', sets: 1, reps: '30 phút', weight: 'Pace 5:45', restSec: 0 },
+          ],
+        },
+      ],
+      nutritionPlan: {
+        bmr: 1320,
+        tdee: 2240,
+        targetCalories: 2200,
+        proteinG: 115,
+        carbsG: 300,
+        fatG: 60,
+        waterLiters: 2.8,
+        notes: 'Đủ tinh bột phức vào các ngày chạy dài, bổ sung điện giải.',
+        meals: [
+          { id: 'n7-1', slot: 'Sáng', time: '06:30', foods: 'Bánh mì chuối + bơ đậu phộng + sữa chua', calories: 490, proteinG: 18, carbsG: 72, fatG: 14 },
+          { id: 'n7-2', slot: 'Trưa', time: '12:00', foods: 'Mì Ý sốt bò bằm + salad rau xanh', calories: 740, proteinG: 42, carbsG: 98, fatG: 18 },
+          { id: 'n7-3', slot: 'Tối', time: '19:00', foods: 'Cá thu sốt cà + 200g cơm + canh chua', calories: 710, proteinG: 45, carbsG: 90, fatG: 18 },
+        ],
+      },
+    },
+    {
+      id: 'mem-8',
+      deviceUserId: '108',
+      name: 'Bùi Thành Long',
+      phone: '0912 889 441',
+      gender: 'male',
+      age: 31,
+      heightCm: 174,
+      activityLevel: 'moderate',
+      membershipPlan: 'Gói 1 tháng',
+      expiryDate: daysAgoDate(2), // Đã hết hạn!
+      ptName: 'Tự tập',
+      goalType: 'fat_loss',
+      goalSummary: 'Giảm 5kg trước khi đi chụp ảnh cưới',
+      targetWeightKg: 73,
+      targetBodyFatPct: 18,
+      injuries: 'Không',
+      isInsideGym: false,
+      lastCheckIn: daysAgoIso(3, 18, 20),
+      lastCheckOut: daysAgoIso(3, 19, 35),
+      totalSessionsThisMonth: 9,
+      metrics: [
+        { id: 'm8-1', date: daysAgoDate(25), weightKg: 79.0, bodyFatPct: 23.5, muscleMassKg: 34.0, waistCm: 90 },
+        { id: 'm8-2', date: daysAgoDate(5), weightKg: 77.6, bodyFatPct: 22.4, muscleMassKg: 34.1, waistCm: 88 },
+      ],
+      workoutPlan: [
+        {
+          day: 'Thứ 2',
+          focus: 'Circuit đốt mỡ toàn thân',
+          exercises: [
+            { id: 'e8-1', name: 'Kettlebell Swing', sets: 4, reps: '20', weight: '16kg', restSec: 45 },
+            { id: 'e8-2', name: 'Push-up', sets: 4, reps: '15', weight: 'Bodyweight', restSec: 45 },
+          ],
+        },
+      ],
+      nutritionPlan: {
+        bmr: 1715,
+        tdee: 2480,
+        targetCalories: 1980,
+        proteinG: 155,
+        carbsG: 190,
+        fatG: 65,
+        waterLiters: 3.0,
+        notes: 'Cần gia hạn gói tập tại quầy lễ tân trước khi vào buổi tiếp theo.',
+        meals: [
+          { id: 'n8-1', slot: 'Sáng', time: '07:30', foods: '3 trứng + khoai lang', calories: 410, proteinG: 24, carbsG: 42, fatG: 15 },
+          { id: 'n8-2', slot: 'Trưa', time: '12:00', foods: 'Ức gà + cơm gạo lứt + rau', calories: 620, proteinG: 50, carbsG: 65, fatG: 14 },
+          { id: 'n8-3', slot: 'Tối', time: '19:30', foods: 'Thịt bò áp chảo + salad', calories: 640, proteinG: 52, carbsG: 45, fatG: 26 },
+        ],
+      },
+    },
+  ];
+
+  const attendanceLogs = [
+    {
+      id: 'log-1',
+      memberId: 'mem-7',
+      memberName: 'Ngô Bảo Ngọc',
+      deviceUserId: '107',
+      action: 'check_in',
+      timestamp: minsAgoIso(12),
+      source: 'fingerprint',
+      status: 'ok',
+      note: 'Quẹt vân tay cửa chính',
+    },
+    {
+      id: 'log-2',
+      memberId: 'mem-3',
+      memberName: 'Lê Hoàng Đức',
+      deviceUserId: '103',
+      action: 'check_in',
+      timestamp: minsAgoIso(18),
+      source: 'fingerprint',
+      status: 'warning_expiring',
+      note: 'Còn 5 ngày hết hạn gói tập',
+    },
+    {
+      id: 'log-3',
+      memberId: 'mem-2',
+      memberName: 'Trần Thảo Vy',
+      deviceUserId: '102',
+      action: 'check_in',
+      timestamp: minsAgoIso(25),
+      source: 'fingerprint',
+      status: 'ok',
+      note: 'Quẹt vân tay cửa chính',
+    },
+    {
+      id: 'log-4',
+      memberId: 'mem-1',
+      memberName: 'Nguyễn Minh Quân',
+      deviceUserId: '101',
+      action: 'check_in',
+      timestamp: minsAgoIso(42),
+      source: 'fingerprint',
+      status: 'ok',
+      note: 'Quẹt vân tay cửa chính',
+    },
+    {
+      id: 'log-5',
+      memberId: 'mem-4',
+      memberName: 'Phạm Quốc Bảo',
+      deviceUserId: '104',
+      action: 'check_in',
+      timestamp: minsAgoIso(65),
+      source: 'fingerprint',
+      status: 'ok',
+      note: 'Quẹt vân tay cửa chính',
+    },
+  ];
+
+  // Typical daily traffic curve for a 100-200 member gym
+  const hourlyOccupancy = [
+    { hour: '06:00', count: 14 },
+    { hour: '07:00', count: 22 },
+    { hour: '08:00', count: 16 },
+    { hour: '10:00', count: 9 },
+    { hour: '12:00', count: 11 },
+    { hour: '15:00', count: 15 },
+    { hour: '17:00', count: 34 },
+    { hour: '18:00', count: 42 },
+    { hour: '19:00', count: 38 },
+    { hour: '20:00', count: 21 },
+  ];
+
+  return {
+    settings: {
+      gymName: 'FitTrack Pro Gym',
+      maxCapacity: 45,
+      warningThresholdPct: 80,
+      deviceBrand: 'ZKTeco / Ronald Jack (Cửa chính)',
+      deviceIp: '192.168.1.201',
+      devicePort: 4370,
+      autoCheckoutHours: 2.5,
+      inactiveAlertDays: 5,
+    },
+    members,
+    attendanceLogs,
+    hourlyOccupancy,
+  };
+}

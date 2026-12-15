@@ -1,0 +1,212 @@
+import React, { useState } from 'react';
+import {
+  CheckCircle2,
+  Circle,
+  Dumbbell,
+  Utensils,
+  Target,
+  Droplets,
+  Flame,
+} from 'lucide-react';
+import type { Member } from '../types';
+import { GOAL_LABELS, getLatestMetric } from '../utils/nutrition';
+
+interface Props {
+  members: Member[];
+  onUpdateMember: (id: string, payload: Partial<Member>) => Promise<void>;
+}
+
+export const MemberPortalView: React.FC<Props> = ({ members, onUpdateMember }) => {
+  const [selectedId, setSelectedId] = useState(members[0]?.id || '');
+  const member = members.find((m) => m.id === selectedId) || members[0];
+
+  if (!member) return null;
+
+  const latest = getLatestMetric(member);
+  const goal = GOAL_LABELS[member.goalType];
+  const todayWorkout = member.workoutPlan[0];
+
+  const toggleEx = async (exId: string) => {
+    if (!todayWorkout) return;
+    const updated = member.workoutPlan.map((d, idx) =>
+      idx !== 0
+        ? d
+        : {
+            ...d,
+            exercises: d.exercises.map((ex) =>
+              ex.id === exId ? { ...ex, completed: !ex.completed } : ex
+            ),
+          }
+    );
+    await onUpdateMember(member.id, { workoutPlan: updated });
+  };
+
+  const toggleMeal = async (mealId: string) => {
+    const updatedMeals = member.nutritionPlan.meals.map((m) =>
+      m.id === mealId ? { ...m, completed: !m.completed } : m
+    );
+    await onUpdateMember(member.id, {
+      nutritionPlan: { ...member.nutritionPlan, meals: updatedMeals },
+    });
+  };
+
+  const eatenCal = member.nutritionPlan.meals
+    .filter((m) => m.completed)
+    .reduce((sum, m) => sum + m.calories, 0);
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-6">
+      {/* Selector so owner can preview any member's mobile experience */}
+      <div className="bg-indigo-950/50 border border-indigo-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div className="text-xs font-semibold text-indigo-300 uppercase tracking-wider">
+            Chế độ xem thử giao diện Học viên (Mobile)
+          </div>
+          <p className="text-xs text-slate-400 mt-0.5">
+            Chọn một học viên để xem lịch tập &amp; thực đơn cá nhân hóa mà họ nhìn thấy trên điện thoại
+          </p>
+        </div>
+        <select
+          value={member.id}
+          onChange={(e) => setSelectedId(e.target.value)}
+          className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+        >
+          {members.map((m) => (
+            <option key={m.id} value={m.id}>
+              #{m.deviceUserId} — {m.name} ({GOAL_LABELS[m.goalType].label})
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Personal Goal Card */}
+      <div className="bg-gradient-to-br from-slate-900 to-indigo-950/60 border border-slate-800 rounded-3xl p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs text-slate-400">Xin chào,</p>
+            <h2 className="text-2xl font-bold text-white mt-0.5">{member.name}</h2>
+          </div>
+          <span className={`text-xs px-3 py-1 rounded-full border ${goal.bg}`}>
+            {goal.label}
+          </span>
+        </div>
+
+        <div className="mt-4 p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800/80 flex items-start gap-3">
+          <Target className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" />
+          <div>
+            <div className="text-xs text-slate-400">Mục tiêu cá nhân của bạn</div>
+            <div className="text-sm text-white font-medium mt-0.5">{member.goalSummary}</div>
+            <div className="text-xs text-indigo-300 mt-1">
+              Hiện tại: {latest?.weightKg ?? '—'} kg ({latest?.bodyFatPct ?? '—'}% mỡ) → Đích: {member.targetWeightKg} kg ({member.targetBodyFatPct}% mỡ)
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3 mt-4">
+          <div className="bg-slate-950/60 rounded-2xl p-3 text-center">
+            <Flame className="w-4 h-4 text-amber-400 mx-auto" />
+            <div className="text-sm font-bold text-white mt-1">
+              {eatenCal} / {member.nutritionPlan.targetCalories}
+            </div>
+            <div className="text-[11px] text-slate-400">Kcal hôm nay</div>
+          </div>
+          <div className="bg-slate-950/60 rounded-2xl p-3 text-center">
+            <Dumbbell className="w-4 h-4 text-emerald-400 mx-auto" />
+            <div className="text-sm font-bold text-white mt-1">{member.totalSessionsThisMonth} buổi</div>
+            <div className="text-[11px] text-slate-400">Tập tháng này</div>
+          </div>
+          <div className="bg-slate-950/60 rounded-2xl p-3 text-center">
+            <Droplets className="w-4 h-4 text-sky-400 mx-auto" />
+            <div className="text-sm font-bold text-white mt-1">{member.nutritionPlan.waterLiters} Lít</div>
+            <div className="text-[11px] text-slate-400">Mục tiêu nước</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Today's Workout Checklist */}
+      <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-semibold text-white flex items-center gap-2">
+            <Dumbbell className="w-4 h-4 text-indigo-400" />
+            Bài tập hôm nay {todayWorkout ? `(${todayWorkout.focus})` : ''}
+          </h3>
+        </div>
+        {todayWorkout ? (
+          <div className="space-y-2.5">
+            {todayWorkout.exercises.map((ex) => (
+              <div
+                key={ex.id}
+                onClick={() => toggleEx(ex.id)}
+                className={`p-3.5 rounded-2xl border flex items-center gap-3 cursor-pointer transition ${
+                  ex.completed
+                    ? 'bg-emerald-500/10 border-emerald-500/30'
+                    : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
+                }`}
+              >
+                {ex.completed ? (
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+                ) : (
+                  <Circle className="w-5 h-5 text-slate-500 shrink-0" />
+                )}
+                <div className="flex-1">
+                  <div className={`text-sm font-medium ${ex.completed ? 'line-through text-slate-400' : 'text-white'}`}>
+                    {ex.name}
+                  </div>
+                  <div className="text-xs text-slate-400">
+                    {ex.sets} hiệp × {ex.reps} · {ex.weight} · Nghỉ {ex.restSec}s
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-slate-400">Hôm nay là ngày nghỉ phục hồi.</p>
+        )}
+      </div>
+
+      {/* Today's Meal Plan Checklist */}
+      <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-semibold text-white flex items-center gap-2">
+            <Utensils className="w-4 h-4 text-emerald-400" />
+            Thực đơn hôm nay
+          </h3>
+          <span className="text-xs text-slate-400">
+            P {member.nutritionPlan.proteinG}g · C {member.nutritionPlan.carbsG}g · F {member.nutritionPlan.fatG}g
+          </span>
+        </div>
+
+        <div className="space-y-2.5">
+          {member.nutritionPlan.meals.map((meal) => (
+            <div
+              key={meal.id}
+              onClick={() => toggleMeal(meal.id)}
+              className={`p-3.5 rounded-2xl border flex items-start gap-3 cursor-pointer transition ${
+                meal.completed
+                  ? 'bg-emerald-500/10 border-emerald-500/30'
+                  : 'bg-slate-950/70 border-slate-800 hover:border-slate-700'
+              }`}
+            >
+              {meal.completed ? (
+                <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+              ) : (
+                <Circle className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+              )}
+              <div className="flex-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-indigo-300">
+                    {meal.slot} ({meal.time})
+                  </span>
+                  <span className="text-xs text-slate-400">{meal.calories} kcal</span>
+                </div>
+                <p className={`text-sm mt-1 ${meal.completed ? 'line-through text-slate-400' : 'text-white'}`}>
+                  {meal.foods}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

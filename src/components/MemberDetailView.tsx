@@ -1,0 +1,904 @@
+import React, { useState } from 'react';
+import {
+  ArrowLeft,
+  Activity,
+  Dumbbell,
+  Utensils,
+  History,
+  Plus,
+  Trash2,
+  Calculator,
+  CheckCircle2,
+  Circle,
+  AlertCircle,
+  Save,
+  CalendarPlus,
+} from 'lucide-react';
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+  Legend,
+} from 'recharts';
+import type { ActivityLevel, AttendanceLog, GoalType, Member } from '../types';
+import {
+  ACTIVITY_MULTIPLIERS,
+  GOAL_LABELS,
+  calculateNutritionTargets,
+  daysUntilDate,
+  formatDateTimeVi,
+  getLatestMetric,
+} from '../utils/nutrition';
+
+interface Props {
+  member: Member;
+  logs: AttendanceLog[];
+  onBack: () => void;
+  onUpdateMember: (id: string, payload: Partial<Member>) => Promise<void>;
+  onAddMetric: (
+    id: string,
+    payload: { date: string; weightKg: number; bodyFatPct: number; muscleMassKg: number; waistCm: number; note?: string }
+  ) => Promise<void>;
+}
+
+export const MemberDetailView: React.FC<Props> = ({
+  member,
+  logs,
+  onBack,
+  onUpdateMember,
+  onAddMetric,
+}) => {
+  const [subTab, setSubTab] = useState<'metrics' | 'workout' | 'nutrition' | 'history'>('metrics');
+  const [savedToast, setSavedToast] = useState<string | null>(null);
+
+  // Metric input state
+  const latest = getLatestMetric(member);
+  const [metricForm, setMetricForm] = useState({
+    date: new Date().toISOString().slice(0, 10),
+    weightKg: latest?.weightKg ?? 68,
+    bodyFatPct: latest?.bodyFatPct ?? 20,
+    muscleMassKg: latest?.muscleMassKg ?? 30,
+    waistCm: latest?.waistCm ?? 82,
+    note: '',
+  });
+
+  // Goal editing state
+  const [goalForm, setGoalForm] = useState({
+    goalType: member.goalType,
+    goalSummary: member.goalSummary,
+    targetWeightKg: member.targetWeightKg,
+    targetBodyFatPct: member.targetBodyFatPct,
+    injuries: member.injuries,
+    activityLevel: member.activityLevel,
+  });
+
+  // New exercise state
+  const [selectedDayIdx, setSelectedDayIdx] = useState(0);
+  const [newEx, setNewEx] = useState({ name: '', sets: 3, reps: '12', weight: '', restSec: 60 });
+  const [newDayName, setNewDayName] = useState('Thứ 5');
+  const [newDayFocus, setNewDayFocus] = useState('Cardio + Core');
+
+  // New meal state
+  const [newMeal, setNewMeal] = useState({
+    slot: 'Bữa phụ',
+    time: '15:30',
+    foods: '',
+    calories: 300,
+    proteinG: 25,
+    carbsG: 30,
+    fatG: 8,
+  });
+
+  const flashSaved = (msg: string) => {
+    setSavedToast(msg);
+    setTimeout(() => setSavedToast(null), 2500);
+  };
+
+  const handleSaveGoal = async () => {
+    await onUpdateMember(member.id, goalForm);
+    flashSaved('Đã cập nhật mục tiêu cá nhân!');
+  };
+
+  const handleAddMetric = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await onAddMetric(member.id, {
+      date: metricForm.date,
+      weightKg: Number(metricForm.weightKg),
+      bodyFatPct: Number(metricForm.bodyFatPct),
+      muscleMassKg: Number(metricForm.muscleMassKg),
+      waistCm: Number(metricForm.waistCm),
+      note: metricForm.note,
+    });
+    setMetricForm((prev) => ({ ...prev, note: '' }));
+    flashSaved('Đã lưu chỉ số InBody mới!');
+  };
+
+  const handleToggleExercise = async (dayIdx: number, exId: string) => {
+    const updated = member.workoutPlan.map((d, i) =>
+      i !== dayIdx
+        ? d
+        : {
+            ...d,
+            exercises: d.exercises.map((ex) =>
+              ex.id === exId ? { ...ex, completed: !ex.completed } : ex
+            ),
+          }
+    );
+    await onUpdateMember(member.id, { workoutPlan: updated });
+  };
+
+  const handleAddExercise = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newEx.name.trim() || !member.workoutPlan[selectedDayIdx]) return;
+    const updated = member.workoutPlan.map((d, i) =>
+      i !== selectedDayIdx
+        ? d
+        : {
+            ...d,
+            exercises: [
+              ...d.exercises,
+              {
+                id: 'ex-' + Date.now(),
+                name: newEx.name.trim(),
+                sets: Number(newEx.sets),
+                reps: newEx.reps,
+                weight: newEx.weight || 'Bodyweight',
+                restSec: Number(newEx.restSec),
+                completed: false,
+              },
+            ],
+          }
+    );
+    await onUpdateMember(member.id, { workoutPlan: updated });
+    setNewEx({ name: '', sets: 3, reps: '12', weight: '', restSec: 60 });
+    flashSaved('Đã thêm bài tập vào giáo án!');
+  };
+
+  const handleDeleteExercise = async (dayIdx: number, exId: string) => {
+    const updated = member.workoutPlan.map((d, i) =>
+      i !== dayIdx ? d : { ...d, exercises: d.exercises.filter((ex) => ex.id !== exId) }
+    );
+    await onUpdateMember(member.id, { workoutPlan: updated });
+  };
+
+  const handleAddWorkoutDay = async () => {
+    if (!newDayName.trim()) return;
+    const updated = [
+      ...member.workoutPlan,
+      { day: newDayName.trim(), focus: newDayFocus.trim() || 'Tập bổ trợ', exercises: [] },
+    ];
+    await onUpdateMember(member.id, { workoutPlan: updated });
+    setSelectedDayIdx(updated.length - 1);
+    flashSaved('Đã thêm buổi tập mới!');
+  };
+
+  const handleRecalcNutrition = async () => {
+    const weight = latest?.weightKg ?? member.targetWeightKg ?? 65;
+    const calc = calculateNutritionTargets({
+      gender: member.gender,
+      age: member.age,
+      heightCm: member.heightCm,
+      weightKg: weight,
+      activityLevel: goalForm.activityLevel,
+      goalType: goalForm.goalType,
+    });
+    await onUpdateMember(member.id, {
+      goalType: goalForm.goalType,
+      activityLevel: goalForm.activityLevel,
+      nutritionPlan: {
+        ...member.nutritionPlan,
+        ...calc,
+      },
+    });
+    flashSaved(`Đã tính lại TDEE (${calc.tdee} kcal) & Macro theo mục tiêu mới!`);
+  };
+
+  const handleAddMeal = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newMeal.foods.trim()) return;
+    const updatedMeals = [
+      ...member.nutritionPlan.meals,
+      {
+        id: 'meal-' + Date.now(),
+        ...newMeal,
+        calories: Number(newMeal.calories),
+        proteinG: Number(newMeal.proteinG),
+        carbsG: Number(newMeal.carbsG),
+        fatG: Number(newMeal.fatG),
+        completed: false,
+      },
+    ];
+    await onUpdateMember(member.id, {
+      nutritionPlan: { ...member.nutritionPlan, meals: updatedMeals },
+    });
+    setNewMeal({ slot: 'Bữa phụ', time: '16:00', foods: '', calories: 300, proteinG: 25, carbsG: 30, fatG: 8 });
+    flashSaved('Đã thêm bữa ăn vào thực đơn!');
+  };
+
+  const handleDeleteMeal = async (mealId: string) => {
+    const updatedMeals = member.nutritionPlan.meals.filter((m) => m.id !== mealId);
+    await onUpdateMember(member.id, {
+      nutritionPlan: { ...member.nutritionPlan, meals: updatedMeals },
+    });
+  };
+
+  const handleExtendMembership = async (months: number) => {
+    const base = new Date(member.expiryDate + 'T00:00:00');
+    const now = new Date();
+    const start = base > now ? base : now;
+    start.setMonth(start.getMonth() + months);
+    const nextExpiry = start.toISOString().slice(0, 10);
+    await onUpdateMember(member.id, { expiryDate: nextExpiry });
+    flashSaved(`Đã gia hạn thêm ${months} tháng (đến ${nextExpiry})`);
+  };
+
+  const memberLogs = logs.filter((l) => l.memberId === member.id);
+  const expDays = daysUntilDate(member.expiryDate);
+  const goalMeta = GOAL_LABELS[member.goalType];
+  const totalMealCal = member.nutritionPlan.meals.reduce((s, m) => s + m.calories, 0);
+  const totalMealP = member.nutritionPlan.meals.reduce((s, m) => s + m.proteinG, 0);
+
+  return (
+    <div className="space-y-6">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+        <div className="flex items-start gap-4">
+          <button
+            onClick={onBack}
+            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer mt-0.5"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <div>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="text-xl font-bold text-white">{member.name}</h2>
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-indigo-300 border border-slate-700 font-mono">
+                ID Vân tay #{member.deviceUserId}
+              </span>
+              <span className={`text-xs px-2.5 py-0.5 rounded-full border ${goalMeta.bg}`}>
+                {goalMeta.label}
+              </span>
+              {member.isInsideGym && (
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  Đang tập trong phòng
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-slate-400 mt-1">
+              {member.gender === 'male' ? 'Nam' : 'Nữ'} · {member.age} tuổi · {member.heightCm}cm · SĐT: {member.phone} · PT: <span className="text-slate-200">{member.ptName}</span>
+            </p>
+          </div>
+        </div>
+
+        {savedToast && (
+          <div className="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-medium flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4" />
+            {savedToast}
+          </div>
+        )}
+      </div>
+
+      {/* Injury / Health Alert if any */}
+      {member.injuries && member.injuries !== 'Không' && member.injuries !== 'Không có chấn thương' && (
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl px-4 py-3 flex items-start gap-3 text-xs text-amber-200">
+          <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <div>
+            <span className="font-semibold">Lưu ý chấn thương / thể trạng: </span>
+            {member.injuries}
+          </div>
+        </div>
+      )}
+
+      {/* Sub-navigation */}
+      <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+        {[
+          { id: 'metrics', label: 'Chỉ số & Tiến độ', icon: Activity },
+          { id: 'workout', label: 'Mục tiêu & Giáo án tập', icon: Dumbbell },
+          { id: 'nutrition', label: 'Chế độ dinh dưỡng', icon: Utensils },
+          { id: 'history', label: 'Vân tay & Gia hạn', icon: History },
+        ].map((t) => {
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.id}
+              onClick={() => setSubTab(t.id as any)}
+              className={`px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 transition cursor-pointer ${
+                subTab === t.id
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* SUBTAB 1: METRICS & PROGRESS */}
+      {subTab === 'metrics' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
+            {/* Current vs Target Cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                <div className="text-xs text-slate-400">Cân nặng</div>
+                <div className="text-2xl font-bold text-white mt-1">{latest?.weightKg ?? '—'} kg</div>
+                <div className="text-xs text-indigo-400 mt-1">Mục tiêu: {member.targetWeightKg} kg</div>
+              </div>
+              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                <div className="text-xs text-slate-400">Tỷ lệ mỡ (Body Fat)</div>
+                <div className="text-2xl font-bold text-rose-400 mt-1">{latest?.bodyFatPct ?? '—'}%</div>
+                <div className="text-xs text-slate-400 mt-1">Mục tiêu: {member.targetBodyFatPct}%</div>
+              </div>
+              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                <div className="text-xs text-slate-400">Khối lượng cơ</div>
+                <div className="text-2xl font-bold text-emerald-400 mt-1">{latest?.muscleMassKg ?? '—'} kg</div>
+                <div className="text-xs text-slate-400 mt-1">Theo phiếu InBody</div>
+              </div>
+              <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                <div className="text-xs text-slate-400">Vòng eo</div>
+                <div className="text-2xl font-bold text-sky-400 mt-1">{latest?.waistCm ?? '—'} cm</div>
+                <div className="text-xs text-slate-400 mt-1">Tháng này: {member.totalSessionsThisMonth} buổi</div>
+              </div>
+            </div>
+
+            {/* Progress Line Chart */}
+            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+              <h3 className="text-base font-semibold text-white mb-4">Biểu đồ thay đổi chỉ số cơ thể</h3>
+              {member.metrics.length > 0 ? (
+                <div className="h-64 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={member.metrics}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                      <XAxis dataKey="date" stroke="#64748b" fontSize={12} />
+                      <YAxis stroke="#64748b" fontSize={12} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#0f172a',
+                          border: '1px solid #334155',
+                          borderRadius: '12px',
+                        }}
+                      />
+                      <Legend />
+                      <Line type="monotone" dataKey="weightKg" name="Cân nặng (kg)" stroke="#818cf8" strokeWidth={2.5} dot={{ r: 4 }} />
+                      <Line type="monotone" dataKey="bodyFatPct" name="% Mỡ" stroke="#fb7185" strokeWidth={2.5} dot={{ r: 4 }} />
+                      <Line type="monotone" dataKey="muscleMassKg" name="Cơ (kg)" stroke="#34d399" strokeWidth={2.5} dot={{ r: 4 }} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <p className="text-sm text-slate-500 py-10 text-center">Chưa có dữ liệu đo chỉ số.</p>
+              )}
+            </div>
+          </div>
+
+          {/* Add New InBody Measurement */}
+          <form onSubmit={handleAddMetric} className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4 h-fit">
+            <h3 className="text-base font-semibold text-white">Cập nhật chỉ số định kỳ</h3>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Ngày đo</label>
+                <input
+                  type="date"
+                  value={metricForm.date}
+                  onChange={(e) => setMetricForm({ ...metricForm, date: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Cân nặng (kg)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={metricForm.weightKg}
+                    onChange={(e) => setMetricForm({ ...metricForm, weightKg: Number(e.target.value) })}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Tỷ lệ mỡ (%)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={metricForm.bodyFatPct}
+                    onChange={(e) => setMetricForm({ ...metricForm, bodyFatPct: Number(e.target.value) })}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Khối cơ (kg)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={metricForm.muscleMassKg}
+                    onChange={(e) => setMetricForm({ ...metricForm, muscleMassKg: Number(e.target.value) })}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Vòng eo (cm)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={metricForm.waistCm}
+                    onChange={(e) => setMetricForm({ ...metricForm, waistCm: Number(e.target.value) })}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Nhận xét của PT</label>
+                <input
+                  value={metricForm.note}
+                  onChange={(e) => setMetricForm({ ...metricForm, note: e.target.value })}
+                  placeholder="vd: Giảm mỡ tốt, giữ được cơ..."
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              className="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Lưu lần đo mới
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* SUBTAB 2: PERSONALIZED GOAL & WORKOUT PLAN */}
+      {subTab === 'workout' && (
+        <div className="space-y-6">
+          {/* Goal Editor */}
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-semibold text-white">Thiết lập mục tiêu riêng</h3>
+              <button
+                onClick={handleSaveGoal}
+                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" /> Lưu mục tiêu
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Nhóm mục tiêu</label>
+                <select
+                  value={goalForm.goalType}
+                  onChange={(e) => setGoalForm({ ...goalForm, goalType: e.target.value as GoalType })}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                >
+                  {Object.entries(GOAL_LABELS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Cân nặng mục tiêu (kg)</label>
+                <input
+                  type="number"
+                  step="0.5"
+                  value={goalForm.targetWeightKg}
+                  onChange={(e) => setGoalForm({ ...goalForm, targetWeightKg: Number(e.target.value) })}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">% Mỡ mục tiêu</label>
+                <input
+                  type="number"
+                  step="0.5"
+                  value={goalForm.targetBodyFatPct}
+                  onChange={(e) => setGoalForm({ ...goalForm, targetBodyFatPct: Number(e.target.value) })}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Mức độ vận động</label>
+                <select
+                  value={goalForm.activityLevel}
+                  onChange={(e) => setGoalForm({ ...goalForm, activityLevel: e.target.value as ActivityLevel })}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                >
+                  {Object.entries(ACTIVITY_MULTIPLIERS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs text-slate-400 mb-1">Mô tả chi tiết mục tiêu</label>
+                <input
+                  value={goalForm.goalSummary}
+                  onChange={(e) => setGoalForm({ ...goalForm, goalSummary: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs text-slate-400 mb-1">Chấn thương / Hạn chế động tác</label>
+                <input
+                  value={goalForm.injuries}
+                  onChange={(e) => setGoalForm({ ...goalForm, injuries: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Weekly Workout Schedule */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Day Selector */}
+            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-3 h-fit">
+              <h3 className="text-sm font-semibold text-white">Lịch tập trong tuần</h3>
+              <div className="space-y-2">
+                {member.workoutPlan.map((d, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setSelectedDayIdx(idx)}
+                    className={`w-full text-left p-3 rounded-xl border transition cursor-pointer ${
+                      selectedDayIdx === idx
+                        ? 'bg-indigo-600/20 border-indigo-500 text-white'
+                        : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                    }`}
+                  >
+                    <div className="font-medium text-sm">{d.day}</div>
+                    <div className="text-xs text-slate-400 mt-0.5">
+                      {d.focus} · {d.exercises.length} bài tập
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              <div className="pt-3 border-t border-slate-800 space-y-2">
+                <div className="text-xs text-slate-400 font-medium">Thêm buổi tập mới</div>
+                <div className="flex gap-2">
+                  <input
+                    value={newDayName}
+                    onChange={(e) => setNewDayName(e.target.value)}
+                    placeholder="Thứ 5"
+                    className="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                  />
+                  <input
+                    value={newDayFocus}
+                    onChange={(e) => setNewDayFocus(e.target.value)}
+                    placeholder="Nhóm cơ..."
+                    className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none"
+                  />
+                </div>
+                <button
+                  onClick={handleAddWorkoutDay}
+                  className="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 cursor-pointer"
+                >
+                  + Thêm buổi tập
+                </button>
+              </div>
+            </div>
+
+            {/* Exercise List for Selected Day */}
+            <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+              {member.workoutPlan[selectedDayIdx] ? (
+                <>
+                  <div>
+                    <h3 className="text-base font-semibold text-white">
+                      {member.workoutPlan[selectedDayIdx].day} — {member.workoutPlan[selectedDayIdx].focus}
+                    </h3>
+                    <p className="text-xs text-slate-400">Tick vào ô tròn để đánh dấu hoàn thành bài tập trong buổi</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    {member.workoutPlan[selectedDayIdx].exercises.map((ex) => (
+                      <div
+                        key={ex.id}
+                        className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 transition ${
+                          ex.completed
+                            ? 'bg-emerald-500/10 border-emerald-500/30'
+                            : 'bg-slate-950/70 border-slate-800'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={() => handleToggleExercise(selectedDayIdx, ex.id)}
+                            className="cursor-pointer text-slate-400 hover:text-emerald-400"
+                          >
+                            {ex.completed ? (
+                              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                            ) : (
+                              <Circle className="w-5 h-5" />
+                            )}
+                          </button>
+                          <div>
+                            <div className={`text-sm font-medium ${ex.completed ? 'line-through text-slate-400' : 'text-white'}`}>
+                              {ex.name}
+                            </div>
+                            <div className="text-xs text-slate-400 mt-0.5">
+                              {ex.sets} hiệp × {ex.reps} · Mức tạ: <span className="text-indigo-300">{ex.weight}</span> · Nghỉ {ex.restSec}s
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleDeleteExercise(selectedDayIdx, ex.id)}
+                          className="text-slate-500 hover:text-rose-400 p-1.5 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Add Exercise Form */}
+                  <form onSubmit={handleAddExercise} className="pt-4 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-6 gap-2">
+                    <input
+                      required
+                      value={newEx.name}
+                      onChange={(e) => setNewEx({ ...newEx, name: e.target.value })}
+                      placeholder="Tên bài tập (vd: Squat)..."
+                      className="col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    />
+                    <input
+                      type="number"
+                      value={newEx.sets}
+                      onChange={(e) => setNewEx({ ...newEx, sets: Number(e.target.value) })}
+                      placeholder="Hiệp"
+                      className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    />
+                    <input
+                      value={newEx.reps}
+                      onChange={(e) => setNewEx({ ...newEx, reps: e.target.value })}
+                      placeholder="Reps (10-12)"
+                      className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    />
+                    <input
+                      value={newEx.weight}
+                      onChange={(e) => setNewEx({ ...newEx, weight: e.target.value })}
+                      placeholder="Mức tạ"
+                      className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded-xl px-3 py-2 cursor-pointer"
+                    >
+                      + Thêm bài
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <p className="text-sm text-slate-400">Chưa có buổi tập nào.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SUBTAB 3: NUTRITION & TDEE/MACRO */}
+      {subTab === 'nutrition' && (
+        <div className="space-y-6">
+          {/* Auto TDEE & Macro Banner */}
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+              <div>
+                <h3 className="text-base font-semibold text-white">Nhu cầu năng lượng &amp; Dinh dưỡng cá nhân hóa</h3>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Tính theo công thức Mifflin-St Jeor dựa trên cân nặng mới nhất ({latest?.weightKg ?? '—'} kg), chiều cao ({member.heightCm} cm) &amp; mục tiêu <span className="text-indigo-300">{GOAL_LABELS[goalForm.goalType].label}</span>
+                </p>
+              </div>
+              <button
+                onClick={handleRecalcNutrition}
+                className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium px-4 py-2 rounded-xl flex items-center gap-2 cursor-pointer shrink-0 self-start"
+              >
+                <Calculator className="w-4 h-4" />
+                Tính lại TDEE &amp; Macro tự động
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5">
+                <div className="text-[11px] text-slate-400">BMR / TDEE</div>
+                <div className="text-lg font-bold text-slate-200 mt-1">
+                  {member.nutritionPlan.bmr} / {member.nutritionPlan.tdee}
+                </div>
+                <div className="text-[11px] text-slate-500">kcal nền</div>
+              </div>
+              <div className="bg-indigo-500/15 border border-indigo-500/30 rounded-xl p-3.5">
+                <div className="text-[11px] text-indigo-300">Calo mục tiêu</div>
+                <div className="text-xl font-bold text-white mt-1">{member.nutritionPlan.targetCalories}</div>
+                <div className="text-[11px] text-indigo-300">kcal / ngày</div>
+              </div>
+              <div className="bg-rose-500/10 border border-rose-500/25 rounded-xl p-3.5">
+                <div className="text-[11px] text-rose-300">Đạm (Protein)</div>
+                <div className="text-xl font-bold text-white mt-1">{member.nutritionPlan.proteinG}g</div>
+                <div className="text-[11px] text-slate-400">{member.nutritionPlan.proteinG * 4} kcal</div>
+              </div>
+              <div className="bg-amber-500/10 border border-amber-500/25 rounded-xl p-3.5">
+                <div className="text-[11px] text-amber-300">Tinh bột (Carb)</div>
+                <div className="text-xl font-bold text-white mt-1">{member.nutritionPlan.carbsG}g</div>
+                <div className="text-[11px] text-slate-400">{member.nutritionPlan.carbsG * 4} kcal</div>
+              </div>
+              <div className="bg-sky-500/10 border border-sky-500/25 rounded-xl p-3.5">
+                <div className="text-[11px] text-sky-300">Chất béo (Fat)</div>
+                <div className="text-xl font-bold text-white mt-1">{member.nutritionPlan.fatG}g</div>
+                <div className="text-[11px] text-slate-400">{member.nutritionPlan.fatG * 9} kcal</div>
+              </div>
+              <div className="bg-cyan-500/10 border border-cyan-500/25 rounded-xl p-3.5">
+                <div className="text-[11px] text-cyan-300">Nước uống</div>
+                <div className="text-xl font-bold text-white mt-1">{member.nutritionPlan.waterLiters} L</div>
+                <div className="text-[11px] text-slate-400">mỗi ngày</div>
+              </div>
+            </div>
+
+            {member.nutritionPlan.notes && (
+              <p className="mt-4 text-xs text-slate-300 bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+                <span className="text-indigo-400 font-medium">Ghi chú dinh dưỡng: </span>
+                {member.nutritionPlan.notes}
+              </p>
+            )}
+          </div>
+
+          {/* Meal Plan List + Add Meal */}
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-semibold text-white">Thực đơn gợi ý trong ngày</h3>
+              <span className="text-xs text-slate-400">
+                Tổng thực đơn: <strong className="text-white">{totalMealCal} kcal</strong> · Đạm <strong className="text-rose-300">{totalMealP}g</strong>
+              </span>
+            </div>
+
+            <div className="space-y-2.5">
+              {member.nutritionPlan.meals.map((meal) => (
+                <div
+                  key={meal.id}
+                  className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">
+                        {meal.slot}
+                      </span>
+                      <span className="text-xs text-slate-400">{meal.time}</span>
+                    </div>
+                    <p className="text-sm text-white mt-1.5">{meal.foods}</p>
+                    <p className="text-xs text-slate-400 mt-1">
+                      {meal.calories} kcal · P: {meal.proteinG}g · C: {meal.carbsG}g · F: {meal.fatG}g
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleDeleteMeal(meal.id)}
+                    className="text-slate-500 hover:text-rose-400 p-1.5 self-end sm:self-center cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+              {member.nutritionPlan.meals.length === 0 && (
+                <p className="text-xs text-slate-500 py-4 text-center">Chưa có bữa ăn nào. Thêm bữa ăn bên dưới.</p>
+              )}
+            </div>
+
+            <form onSubmit={handleAddMeal} className="pt-4 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-7 gap-2">
+              <input
+                value={newMeal.slot}
+                onChange={(e) => setNewMeal({ ...newMeal, slot: e.target.value })}
+                placeholder="Bữa (Sáng/Trưa...)"
+                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+              />
+              <input
+                value={newMeal.time}
+                onChange={(e) => setNewMeal({ ...newMeal, time: e.target.value })}
+                placeholder="Giờ"
+                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+              />
+              <input
+                required
+                value={newMeal.foods}
+                onChange={(e) => setNewMeal({ ...newMeal, foods: e.target.value })}
+                placeholder="Món ăn chi tiết..."
+                className="col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+              />
+              <input
+                type="number"
+                value={newMeal.calories}
+                onChange={(e) => setNewMeal({ ...newMeal, calories: Number(e.target.value) })}
+                placeholder="Kcal"
+                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+              />
+              <input
+                type="number"
+                value={newMeal.proteinG}
+                onChange={(e) => setNewMeal({ ...newMeal, proteinG: Number(e.target.value) })}
+                placeholder="Đạm (g)"
+                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+              />
+              <button
+                type="submit"
+                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded-xl px-3 py-2 cursor-pointer"
+              >
+                + Thêm bữa
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* SUBTAB 4: ATTENDANCE HISTORY & RENEWAL */}
+      {subTab === 'history' && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4 h-fit">
+            <h3 className="text-base font-semibold text-white">Thông tin gói tập</h3>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-slate-400">Gói hiện tại:</span>
+                <span className="text-white font-medium">{member.membershipPlan}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Ngày hết hạn:</span>
+                <span className={expDays <= 7 ? 'text-rose-400 font-semibold' : 'text-emerald-400 font-medium'}>
+                  {member.expiryDate} ({expDays < 0 ? `Quá hạn ${Math.abs(expDays)} ngày` : `Còn ${expDays} ngày`})
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-400">Số buổi tháng này:</span>
+                <span className="text-white font-medium">{member.totalSessionsThisMonth} buổi</span>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-800 space-y-2">
+              <div className="text-xs text-slate-400 flex items-center gap-1.5">
+                <CalendarPlus className="w-3.5 h-3.5 text-indigo-400" />
+                Gia hạn nhanh tại quầy
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {[1, 3, 6].map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => handleExtendMembership(m)}
+                    className="py-2 rounded-xl bg-slate-800 hover:bg-indigo-600 text-xs font-medium text-white transition cursor-pointer"
+                  >
+                    +{m} tháng
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+            <h3 className="text-base font-semibold text-white mb-4">Lịch sử quẹt vân tay ra/vào</h3>
+            {memberLogs.length === 0 ? (
+              <p className="text-sm text-slate-500">Chưa có lượt quẹt vân tay nào được ghi nhận gần đây.</p>
+            ) : (
+              <div className="divide-y divide-slate-800">
+                {memberLogs.map((log) => (
+                  <div key={log.id} className="py-3 flex items-center justify-between text-sm">
+                    <div>
+                      <span
+                        className={`font-medium ${
+                          log.status === 'expired_blocked'
+                            ? 'text-rose-400'
+                            : log.action === 'check_in'
+                            ? 'text-emerald-400'
+                            : 'text-slate-300'
+                        }`}
+                      >
+                        {log.action === 'check_in' ? 'Vào phòng tập' : 'Ra về'}
+                      </span>
+                      <p className="text-xs text-slate-400">{log.note}</p>
+                    </div>
+                    <span className="text-xs text-slate-400">{formatDateTimeVi(log.timestamp)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
