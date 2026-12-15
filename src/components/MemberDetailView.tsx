@@ -13,7 +13,20 @@ import {
   AlertCircle,
   Save,
   CalendarPlus,
+  Sparkles,
 } from 'lucide-react';
+import {
+  EXERCISE_LIBRARY,
+  MUSCLE_GROUPS,
+  WORKOUT_PROGRAM_TEMPLATES,
+  type MuscleGroupId,
+} from '../data/exerciseLibrary';
+import {
+  MEAL_CATEGORIES,
+  MEAL_DAY_TEMPLATES,
+  MEAL_LIBRARY,
+  type MealCategoryId,
+} from '../data/nutritionLibrary';
 import {
   LineChart,
   Line,
@@ -80,22 +93,99 @@ export const MemberDetailView: React.FC<Props> = ({
     activityLevel: member.activityLevel,
   });
 
-  // New exercise state
+  // New exercise state + smart library picker
   const [selectedDayIdx, setSelectedDayIdx] = useState(0);
-  const [newEx, setNewEx] = useState({ name: '', sets: 3, reps: '12', weight: '', restSec: 60 });
+  const [selectedMuscleGroup, setSelectedMuscleGroup] = useState<MuscleGroupId>('chest');
+  const [filterExByGoal, setFilterExByGoal] = useState(false);
+  const [selectedExTemplateId, setSelectedExTemplateId] = useState('');
+  const [newEx, setNewEx] = useState({ name: '', sets: 3, reps: '12', weight: '', restSec: 60, note: '' });
   const [newDayName, setNewDayName] = useState('Thứ 5');
   const [newDayFocus, setNewDayFocus] = useState('Cardio + Core');
 
-  // New meal state
+  // New meal state + smart nutrition library picker
+  const [selectedMealCat, setSelectedMealCat] = useState<MealCategoryId>('breakfast');
+  const [filterMealByGoal, setFilterMealByGoal] = useState(false);
+  const [selectedMealTemplateId, setSelectedMealTemplateId] = useState('');
   const [newMeal, setNewMeal] = useState({
-    slot: 'Bữa phụ',
-    time: '15:30',
+    slot: 'Sáng',
+    time: '07:30',
     foods: '',
-    calories: 300,
-    proteinG: 25,
-    carbsG: 30,
-    fatG: 8,
+    calories: 400,
+    proteinG: 28,
+    carbsG: 40,
+    fatG: 14,
   });
+
+  const filteredExercises = EXERCISE_LIBRARY.filter(
+    (ex) => ex.muscleGroup === selectedMuscleGroup && (!filterExByGoal || ex.goals.includes(goalForm.goalType))
+  );
+
+  const filteredMeals = MEAL_LIBRARY.filter(
+    (ml) => ml.category === selectedMealCat && (!filterMealByGoal || ml.goals.includes(goalForm.goalType))
+  );
+
+  const handlePickExerciseTemplate = (tplId: string) => {
+    setSelectedExTemplateId(tplId);
+    const tpl = EXERCISE_LIBRARY.find((e) => e.id === tplId);
+    if (!tpl) return;
+    setNewEx({
+      name: tpl.name,
+      sets: tpl.defaultSets,
+      reps: tpl.defaultReps,
+      weight: tpl.defaultWeight,
+      restSec: tpl.defaultRestSec,
+      note: tpl.tip,
+    });
+  };
+
+  const handlePickMealTemplate = (tplId: string) => {
+    setSelectedMealTemplateId(tplId);
+    const tpl = MEAL_LIBRARY.find((m) => m.id === tplId);
+    if (!tpl) return;
+    setNewMeal({
+      slot: tpl.slot,
+      time: tpl.defaultTime,
+      foods: tpl.foods,
+      calories: tpl.calories,
+      proteinG: tpl.proteinG,
+      carbsG: tpl.carbsG,
+      fatG: tpl.fatG,
+    });
+  };
+
+  const handleApplyWorkoutTemplate = async () => {
+    const tpl = WORKOUT_PROGRAM_TEMPLATES[goalForm.goalType];
+    if (!tpl) return;
+    const clonedDays = tpl.days.map((d, dIdx) => ({
+      ...d,
+      exercises: d.exercises.map((ex, eIdx) => ({
+        ...ex,
+        id: `ex-${Date.now()}-${dIdx}-${eIdx}`,
+        completed: false,
+      })),
+    }));
+    await onUpdateMember(member.id, { workoutPlan: clonedDays });
+    setSelectedDayIdx(0);
+    flashSaved(`Đã áp dụng: ${tpl.title}`);
+  };
+
+  const handleApplyMealDayTemplate = async () => {
+    const tpl = MEAL_DAY_TEMPLATES[goalForm.goalType];
+    if (!tpl) return;
+    const clonedMeals = tpl.meals.map((m, i) => ({
+      ...m,
+      id: `meal-${Date.now()}-${i}`,
+      completed: false,
+    }));
+    await onUpdateMember(member.id, {
+      nutritionPlan: {
+        ...member.nutritionPlan,
+        notes: tpl.notes,
+        meals: clonedMeals,
+      },
+    });
+    flashSaved(`Đã áp dụng: ${tpl.title}`);
+  };
 
   const flashSaved = (msg: string) => {
     setSavedToast(msg);
@@ -152,13 +242,15 @@ export const MemberDetailView: React.FC<Props> = ({
                 reps: newEx.reps,
                 weight: newEx.weight || 'Bodyweight',
                 restSec: Number(newEx.restSec),
+                note: newEx.note?.trim() || undefined,
                 completed: false,
               },
             ],
           }
     );
     await onUpdateMember(member.id, { workoutPlan: updated });
-    setNewEx({ name: '', sets: 3, reps: '12', weight: '', restSec: 60 });
+    setNewEx({ name: '', sets: 3, reps: '12', weight: '', restSec: 60, note: '' });
+    setSelectedExTemplateId('');
     flashSaved('Đã thêm bài tập vào giáo án!');
   };
 
@@ -220,6 +312,7 @@ export const MemberDetailView: React.FC<Props> = ({
       nutritionPlan: { ...member.nutritionPlan, meals: updatedMeals },
     });
     setNewMeal({ slot: 'Bữa phụ', time: '16:00', foods: '', calories: 300, proteinG: 25, carbsG: 30, fatG: 8 });
+    setSelectedMealTemplateId('');
     flashSaved('Đã thêm bữa ăn vào thực đơn!');
   };
 
@@ -462,14 +555,23 @@ export const MemberDetailView: React.FC<Props> = ({
         <div className="space-y-6">
           {/* Goal Editor */}
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-semibold text-white">Thiết lập mục tiêu riêng</h3>
-              <button
-                onClick={handleSaveGoal}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
-              >
-                <Save className="w-3.5 h-3.5" /> Lưu mục tiêu
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={handleApplyWorkoutTemplate}
+                  className="bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Áp dụng giáo án mẫu ({GOAL_LABELS[goalForm.goalType].label})
+                </button>
+                <button
+                  onClick={handleSaveGoal}
+                  className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" /> Lưu mục tiêu
+                </button>
+              </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
@@ -627,6 +729,11 @@ export const MemberDetailView: React.FC<Props> = ({
                             <div className="text-xs text-slate-400 mt-0.5">
                               {ex.sets} hiệp × {ex.reps} · Mức tạ: <span className="text-indigo-300">{ex.weight}</span> · Nghỉ {ex.restSec}s
                             </div>
+                            {ex.note && (
+                              <div className="text-[11px] text-amber-300/85 mt-1">
+                                💡 {ex.note}
+                              </div>
+                            )}
                           </div>
                         </div>
                         <button
@@ -639,40 +746,104 @@ export const MemberDetailView: React.FC<Props> = ({
                     ))}
                   </div>
 
-                  {/* Add Exercise Form */}
-                  <form onSubmit={handleAddExercise} className="pt-4 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-6 gap-2">
-                    <input
-                      required
-                      value={newEx.name}
-                      onChange={(e) => setNewEx({ ...newEx, name: e.target.value })}
-                      placeholder="Tên bài tập (vd: Squat)..."
-                      className="col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
-                    />
-                    <input
-                      type="number"
-                      value={newEx.sets}
-                      onChange={(e) => setNewEx({ ...newEx, sets: Number(e.target.value) })}
-                      placeholder="Hiệp"
-                      className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
-                    />
-                    <input
-                      value={newEx.reps}
-                      onChange={(e) => setNewEx({ ...newEx, reps: e.target.value })}
-                      placeholder="Reps (10-12)"
-                      className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
-                    />
-                    <input
-                      value={newEx.weight}
-                      onChange={(e) => setNewEx({ ...newEx, weight: e.target.value })}
-                      placeholder="Mức tạ"
-                      className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
-                    />
-                    <button
-                      type="submit"
-                      className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded-xl px-3 py-2 cursor-pointer"
-                    >
-                      + Thêm bài
-                    </button>
+                  {/* Smart Add Exercise Picker (Muscle Group -> Exercise Dropdown -> Auto-fill) */}
+                  <form onSubmit={handleAddExercise} className="pt-4 border-t border-slate-800 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-xs font-semibold text-indigo-300 flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        Chọn nhanh bài tập từ thư viện theo nhóm cơ
+                      </div>
+                      <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={filterExByGoal}
+                          onChange={(e) => {
+                            setFilterExByGoal(e.target.checked);
+                            setSelectedExTemplateId('');
+                          }}
+                          className="accent-indigo-500"
+                        />
+                        Lọc theo mục tiêu ({GOAL_LABELS[goalForm.goalType].label})
+                      </label>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">1. Chọn nhóm cơ / chủ đề</label>
+                        <select
+                          value={selectedMuscleGroup}
+                          onChange={(e) => {
+                            setSelectedMuscleGroup(e.target.value as MuscleGroupId);
+                            setSelectedExTemplateId('');
+                          }}
+                          className="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                        >
+                          {MUSCLE_GROUPS.map((g) => (
+                            <option key={g.id} value={g.id}>
+                              {g.emoji} {g.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">
+                          2. Chọn bài tập gợi ý ({filteredExercises.length} bài)
+                        </label>
+                        <select
+                          value={selectedExTemplateId}
+                          onChange={(e) => handlePickExerciseTemplate(e.target.value)}
+                          className="w-full bg-slate-950 border border-indigo-500/50 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                        >
+                          <option value="">— Xổ danh sách bài tập để chọn —</option>
+                          {filteredExercises.map((ex) => (
+                            <option key={ex.id} value={ex.id}>
+                              {ex.name} ({ex.defaultSets}×{ex.defaultReps})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+                      <input
+                        required
+                        value={newEx.name}
+                        onChange={(e) => setNewEx({ ...newEx, name: e.target.value })}
+                        placeholder="Tên bài tập (hoặc tự gõ)..."
+                        className="col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      />
+                      <input
+                        type="number"
+                        value={newEx.sets}
+                        onChange={(e) => setNewEx({ ...newEx, sets: Number(e.target.value) })}
+                        placeholder="Hiệp"
+                        className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      />
+                      <input
+                        value={newEx.reps}
+                        onChange={(e) => setNewEx({ ...newEx, reps: e.target.value })}
+                        placeholder="Reps (10-12)"
+                        className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      />
+                      <input
+                        value={newEx.weight}
+                        onChange={(e) => setNewEx({ ...newEx, weight: e.target.value })}
+                        placeholder="Mức tạ"
+                        className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                      />
+                      <button
+                        type="submit"
+                        className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded-xl px-3 py-2 cursor-pointer"
+                      >
+                        + Thêm bài
+                      </button>
+                    </div>
+                    {newEx.note && (
+                      <div className="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-1.5">
+                        💡 Kỹ thuật gợi ý: {newEx.note}
+                      </div>
+                    )}
                   </form>
                 </>
               ) : (
@@ -749,11 +920,20 @@ export const MemberDetailView: React.FC<Props> = ({
 
           {/* Meal Plan List + Add Meal */}
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-semibold text-white">Thực đơn gợi ý trong ngày</h3>
-              <span className="text-xs text-slate-400">
-                Tổng thực đơn: <strong className="text-white">{totalMealCal} kcal</strong> · Đạm <strong className="text-rose-300">{totalMealP}g</strong>
-              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-xs text-slate-400">
+                  Tổng thực đơn: <strong className="text-white">{totalMealCal} kcal</strong> · Đạm <strong className="text-rose-300">{totalMealP}g</strong>
+                </span>
+                <button
+                  onClick={handleApplyMealDayTemplate}
+                  className="bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-medium px-3 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Gợi ý thực đơn cả ngày ({GOAL_LABELS[goalForm.goalType].label})
+                </button>
+              </div>
             </div>
 
             <div className="space-y-2.5">
@@ -787,46 +967,116 @@ export const MemberDetailView: React.FC<Props> = ({
               )}
             </div>
 
-            <form onSubmit={handleAddMeal} className="pt-4 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-7 gap-2">
-              <input
-                value={newMeal.slot}
-                onChange={(e) => setNewMeal({ ...newMeal, slot: e.target.value })}
-                placeholder="Bữa (Sáng/Trưa...)"
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                value={newMeal.time}
-                onChange={(e) => setNewMeal({ ...newMeal, time: e.target.value })}
-                placeholder="Giờ"
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                required
-                value={newMeal.foods}
-                onChange={(e) => setNewMeal({ ...newMeal, foods: e.target.value })}
-                placeholder="Món ăn chi tiết..."
-                className="col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="number"
-                value={newMeal.calories}
-                onChange={(e) => setNewMeal({ ...newMeal, calories: Number(e.target.value) })}
-                placeholder="Kcal"
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <input
-                type="number"
-                value={newMeal.proteinG}
-                onChange={(e) => setNewMeal({ ...newMeal, proteinG: Number(e.target.value) })}
-                placeholder="Đạm (g)"
-                className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
-              />
-              <button
-                type="submit"
-                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded-xl px-3 py-2 cursor-pointer"
-              >
-                + Thêm bữa
-              </button>
+            {/* Smart Add Meal Picker (Category -> Dish Dropdown -> Auto-fill Kcal & Macros) */}
+            <form onSubmit={handleAddMeal} className="pt-4 border-t border-slate-800 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Chọn nhanh món ăn Việt Nam chuẩn Calo / Macro
+                </div>
+                <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={filterMealByGoal}
+                    onChange={(e) => {
+                      setFilterMealByGoal(e.target.checked);
+                      setSelectedMealTemplateId('');
+                    }}
+                    className="accent-emerald-500"
+                  />
+                  Lọc theo mục tiêu ({GOAL_LABELS[goalForm.goalType].label})
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">1. Chọn chủ đề bữa ăn</label>
+                  <select
+                    value={selectedMealCat}
+                    onChange={(e) => {
+                      setSelectedMealCat(e.target.value as MealCategoryId);
+                      setSelectedMealTemplateId('');
+                    }}
+                    className="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                  >
+                    {MEAL_CATEGORIES.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.emoji} {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] text-slate-400 mb-1">
+                    2. Chọn món ăn gợi ý ({filteredMeals.length} món)
+                  </label>
+                  <select
+                    value={selectedMealTemplateId}
+                    onChange={(e) => handlePickMealTemplate(e.target.value)}
+                    className="w-full bg-slate-950 border border-emerald-500/50 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                  >
+                    <option value="">— Xổ danh sách món ăn để chọn —</option>
+                    {filteredMeals.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.foods} ({m.calories} kcal · P:{m.proteinG}g C:{m.carbsG}g F:{m.fatG}g)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-8 gap-2">
+                <input
+                  value={newMeal.slot}
+                  onChange={(e) => setNewMeal({ ...newMeal, slot: e.target.value })}
+                  placeholder="Bữa"
+                  className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                />
+                <input
+                  value={newMeal.time}
+                  onChange={(e) => setNewMeal({ ...newMeal, time: e.target.value })}
+                  placeholder="Giờ"
+                  className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                />
+                <input
+                  required
+                  value={newMeal.foods}
+                  onChange={(e) => setNewMeal({ ...newMeal, foods: e.target.value })}
+                  placeholder="Món ăn chi tiết..."
+                  className="col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                />
+                <input
+                  type="number"
+                  value={newMeal.calories}
+                  onChange={(e) => setNewMeal({ ...newMeal, calories: Number(e.target.value) })}
+                  placeholder="Kcal"
+                  title="Calories"
+                  className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                />
+                <input
+                  type="number"
+                  value={newMeal.proteinG}
+                  onChange={(e) => setNewMeal({ ...newMeal, proteinG: Number(e.target.value) })}
+                  placeholder="Đạm (g)"
+                  title="Protein (g)"
+                  className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                />
+                <input
+                  type="number"
+                  value={newMeal.carbsG}
+                  onChange={(e) => setNewMeal({ ...newMeal, carbsG: Number(e.target.value) })}
+                  placeholder="Carb (g)"
+                  title="Carbs (g)"
+                  className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                />
+                <button
+                  type="submit"
+                  className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium rounded-xl px-3 py-2 cursor-pointer"
+                >
+                  + Thêm bữa
+                </button>
+              </div>
             </form>
           </div>
         </div>
