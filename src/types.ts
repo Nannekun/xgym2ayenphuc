@@ -1,9 +1,11 @@
 export type GoalType =
-  | 'fat_loss'
-  | 'muscle_gain'
-  | 'maintenance'
-  | 'endurance'
-  | 'rehab';
+  | 'fitness_toning'
+  | 'bodybuilding'
+  | 'powerlifting'
+  | 'powerbuilding'
+  | 'bikini_glute'
+  | 'functional_conditioning'
+  | 'fat_loss_rehab';
 
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
 

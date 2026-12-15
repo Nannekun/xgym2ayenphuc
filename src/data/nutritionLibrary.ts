@@ -35,7 +35,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 28,
     carbsG: 36,
     fatG: 18,
-    goals: ['fat_loss', 'maintenance'],
+    goals: ['fat_loss_rehab', 'fitness_toning', 'bikini_glute'],
   },
   {
     id: 'bf-2',
@@ -47,7 +47,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 22,
     carbsG: 68,
     fatG: 16,
-    goals: ['muscle_gain', 'endurance'],
+    goals: ['bodybuilding', 'powerbuilding', 'powerlifting', 'functional_conditioning'],
   },
   {
     id: 'bf-3',
@@ -59,7 +59,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 32,
     carbsG: 54,
     fatG: 14,
-    goals: ['maintenance', 'muscle_gain', 'endurance'],
+    goals: ['fitness_toning', 'powerbuilding', 'functional_conditioning'],
   },
   {
     id: 'bf-4',
@@ -71,7 +71,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 20,
     carbsG: 42,
     fatG: 11,
-    goals: ['fat_loss', 'rehab'],
+    goals: ['fat_loss_rehab', 'bikini_glute'],
   },
   {
     id: 'bf-5',
@@ -83,7 +83,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 36,
     carbsG: 65,
     fatG: 28,
-    goals: ['muscle_gain'],
+    goals: ['bodybuilding', 'powerlifting', 'powerbuilding'],
   },
   {
     id: 'bf-6',
@@ -95,7 +95,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 42,
     carbsG: 48,
     fatG: 7,
-    goals: ['fat_loss', 'muscle_gain'],
+    goals: ['bikini_glute', 'bodybuilding', 'fat_loss_rehab'],
   },
 
   // BỮA TRƯA
@@ -109,7 +109,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 52,
     carbsG: 56,
     fatG: 12,
-    goals: ['fat_loss', 'maintenance'],
+    goals: ['fat_loss_rehab', 'fitness_toning', 'bikini_glute'],
   },
   {
     id: 'ln-2',
@@ -121,7 +121,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 50,
     carbsG: 92,
     fatG: 22,
-    goals: ['muscle_gain', 'endurance'],
+    goals: ['bodybuilding', 'powerbuilding', 'powerlifting', 'functional_conditioning'],
   },
   {
     id: 'ln-3',
@@ -133,7 +133,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 46,
     carbsG: 54,
     fatG: 28,
-    goals: ['rehab', 'maintenance', 'muscle_gain'],
+    goals: ['fat_loss_rehab', 'fitness_toning', 'bikini_glute'],
   },
   {
     id: 'ln-4',
@@ -145,7 +145,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 40,
     carbsG: 72,
     fatG: 18,
-    goals: ['maintenance', 'fat_loss'],
+    goals: ['fitness_toning', 'fat_loss_rehab'],
   },
   {
     id: 'ln-5',
@@ -157,7 +157,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 44,
     carbsG: 48,
     fatG: 8,
-    goals: ['fat_loss', 'rehab'],
+    goals: ['fat_loss_rehab', 'bikini_glute'],
   },
   {
     id: 'ln-6',
@@ -169,7 +169,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 46,
     carbsG: 94,
     fatG: 18,
-    goals: ['endurance', 'muscle_gain'],
+    goals: ['functional_conditioning', 'bodybuilding', 'powerbuilding'],
   },
 
   // TRƯỚC / SAU TẬP
@@ -183,7 +183,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 25,
     carbsG: 28,
     fatG: 2,
-    goals: ['fat_loss', 'muscle_gain', 'maintenance'],
+    goals: ['fat_loss_rehab', 'bodybuilding', 'powerbuilding', 'bikini_glute', 'fitness_toning'],
   },
   {
     id: 'pp-2',
@@ -195,7 +195,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 36,
     carbsG: 80,
     fatG: 18,
-    goals: ['muscle_gain'],
+    goals: ['bodybuilding', 'powerlifting', 'powerbuilding'],
   },
   {
     id: 'pp-3',
@@ -207,7 +207,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 4,
     carbsG: 40,
     fatG: 1,
-    goals: ['fat_loss', 'endurance'],
+    goals: ['fat_loss_rehab', 'functional_conditioning'],
   },
   {
     id: 'pp-4',
@@ -219,7 +219,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 34,
     carbsG: 18,
     fatG: 12,
-    goals: ['fat_loss', 'muscle_gain', 'rehab'],
+    goals: ['bikini_glute', 'bodybuilding', 'fat_loss_rehab'],
   },
 
   // BỮA TỐI
@@ -233,7 +233,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 44,
     carbsG: 50,
     fatG: 28,
-    goals: ['rehab', 'fat_loss', 'maintenance'],
+    goals: ['fat_loss_rehab', 'fitness_toning', 'bikini_glute'],
   },
   {
     id: 'dn-2',
@@ -245,7 +245,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 50,
     carbsG: 22,
     fatG: 20,
-    goals: ['fat_loss'],
+    goals: ['fat_loss_rehab', 'bikini_glute'],
   },
   {
     id: 'dn-3',
@@ -257,7 +257,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 52,
     carbsG: 95,
     fatG: 22,
-    goals: ['muscle_gain', 'endurance'],
+    goals: ['bodybuilding', 'powerbuilding', 'powerlifting', 'functional_conditioning'],
   },
   {
     id: 'dn-4',
@@ -269,7 +269,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 40,
     carbsG: 28,
     fatG: 16,
-    goals: ['fat_loss', 'rehab'],
+    goals: ['fat_loss_rehab', 'bikini_glute'],
   },
   {
     id: 'dn-5',
@@ -281,7 +281,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 40,
     carbsG: 58,
     fatG: 18,
-    goals: ['maintenance', 'endurance'],
+    goals: ['fitness_toning', 'functional_conditioning'],
   },
 
   // BỮA PHỤ / EAT CLEAN
@@ -295,7 +295,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 6,
     carbsG: 22,
     fatG: 12,
-    goals: ['fat_loss', 'maintenance', 'rehab'],
+    goals: ['fat_loss_rehab', 'fitness_toning', 'bikini_glute'],
   },
   {
     id: 'sn-2',
@@ -307,7 +307,7 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 15,
     carbsG: 16,
     fatG: 1,
-    goals: ['fat_loss'],
+    goals: ['fat_loss_rehab', 'bikini_glute'],
   },
   {
     id: 'sn-3',
@@ -319,59 +319,79 @@ export const MEAL_LIBRARY: MealTemplate[] = [
     proteinG: 16,
     carbsG: 36,
     fatG: 14,
-    goals: ['muscle_gain'],
+    goals: ['bodybuilding', 'powerlifting', 'powerbuilding'],
   },
 ];
 
 export const MEAL_DAY_TEMPLATES: Record<GoalType, { title: string; notes: string; meals: MealItem[] }> = {
-  fat_loss: {
-    title: 'Thực đơn Giảm Mỡ chuẩn Eat Clean (~1.700 kcal · Đạm cao)',
-    notes: 'Ưu tiên đạm nạc, tinh bột chậm (gạo lứt, khoai lang), cắt trà sữa & đồ ngọt, ăn tối trước 20h.',
+  fitness_toning: {
+    title: 'Thực đơn Fitness & Toning dễ áp dụng (~1.870 kcal)',
+    notes: 'Cân bằng 3 bữa chính gọn nhẹ + 1 bữa phụ, ưu tiên đạm sạch và rau xanh, phù hợp người đi làm.',
     meals: [
-      { id: 'md-fl-1', slot: 'Sáng', time: '07:30', foods: '3 trứng luộc + 2 lát bánh mì nguyên cám + cà phê đen không đường', calories: 420, proteinG: 28, carbsG: 36, fatG: 18 },
-      { id: 'md-fl-2', slot: 'Trưa', time: '12:00', foods: '180g ức gà áp chảo + 150g cơm gạo lứt + bông cải xanh luộc', calories: 560, proteinG: 52, carbsG: 56, fatG: 12 },
-      { id: 'md-fl-3', slot: 'Trước tập', time: '16:30', foods: '1 quả chuối chín + 1 muỗng Whey Protein Isolate', calories: 230, proteinG: 25, carbsG: 28, fatG: 2 },
-      { id: 'md-fl-4', slot: 'Tối', time: '19:30', foods: '180g ức gà nướng nồi chiên không dầu + súp lơ luộc + 1/2 quả bơ', calories: 480, proteinG: 50, carbsG: 22, fatG: 20 },
+      { id: 'md-ft-1', slot: 'Sáng', time: '07:00', foods: 'Phở bò tái (ít bánh, nhiều thịt nạc, bỏ nước béo) + rau thơm', calories: 480, proteinG: 32, carbsG: 54, fatG: 14 },
+      { id: 'md-ft-2', slot: 'Trưa', time: '12:00', foods: 'Cơm văn phòng chọn lọc: 1 chén cơm + 150g cá kho / thịt nạc luộc + rau luộc + canh', calories: 620, proteinG: 40, carbsG: 72, fatG: 18 },
+      { id: 'md-ft-3', slot: 'Bữa phụ', time: '15:30', foods: '20g hạnh nhân / hạt điều rang mộc + 1 quả táo xanh', calories: 210, proteinG: 6, carbsG: 22, fatG: 12 },
+      { id: 'md-ft-4', slot: 'Tối', time: '19:00', foods: '160g thịt nạc vai luộc cuốn bánh tráng rau sống + 1 quả táo', calories: 560, proteinG: 40, carbsG: 58, fatG: 18 },
     ],
   },
-  muscle_gain: {
-    title: 'Thực đơn Tăng Cơ sạch (~2.700 kcal · Giàu Đạm & Carb)',
-    notes: 'Chia 4–5 bữa đều trong ngày, bổ sung sinh tố sau tập để phục hồi và tăng khối cơ tối ưu.',
+  bodybuilding: {
+    title: 'Thực đơn Bodybuilding Tăng Cơ Sạch (~2.700 kcal · Đạm cao)',
+    notes: 'Chia 4–5 bữa đều đặn, tối ưu tổng hợp đạm mỗi 3–4 giờ và nạp sinh tố sau tập.',
     meals: [
-      { id: 'md-mg-1', slot: 'Sáng', time: '07:30', foods: '60g yến mạch + 200ml sữa tươi không đường + 1 chuối + 1 thìa bơ đậu phộng', calories: 510, proteinG: 22, carbsG: 68, fatG: 16 },
-      { id: 'md-mg-2', slot: 'Trưa', time: '12:00', foods: '200g thịt bò xào nấm & bông cải + 220g cơm trắng + canh rau cải', calories: 780, proteinG: 50, carbsG: 92, fatG: 22 },
-      { id: 'md-mg-3', slot: 'Sau tập', time: '18:30', foods: 'Sinh tố tăng cơ: 60g yến mạch + 1 chuối + 1 muỗng Whey + 1 thìa bơ đậu phộng', calories: 620, proteinG: 36, carbsG: 80, fatG: 18 },
-      { id: 'md-mg-4', slot: 'Tối', time: '20:00', foods: '200g thịt bò áp chảo + 220g cơm trắng + canh bí đỏ thịt bằm', calories: 790, proteinG: 52, carbsG: 95, fatG: 22 },
+      { id: 'md-bb-1', slot: 'Sáng', time: '07:30', foods: '60g yến mạch + 200ml sữa tươi không đường + 1 chuối + 1 thìa bơ đậu phộng', calories: 510, proteinG: 22, carbsG: 68, fatG: 16 },
+      { id: 'md-bb-2', slot: 'Trưa', time: '12:00', foods: '200g thịt bò xào nấm & bông cải + 220g cơm trắng + canh rau cải', calories: 780, proteinG: 50, carbsG: 92, fatG: 22 },
+      { id: 'md-bb-3', slot: 'Sau tập', time: '18:30', foods: 'Sinh tố tăng cơ: 60g yến mạch + 1 chuối + 1 muỗng Whey + 1 thìa bơ đậu phộng', calories: 620, proteinG: 36, carbsG: 80, fatG: 18 },
+      { id: 'md-bb-4', slot: 'Tối', time: '20:00', foods: '200g thịt bò áp chảo + 220g cơm trắng + canh bí đỏ thịt bằm', calories: 790, proteinG: 52, carbsG: 95, fatG: 22 },
     ],
   },
-  maintenance: {
-    title: 'Thực đơn Giữ Dáng & Văn Phòng dễ áp dụng (~1.900 kcal)',
-    notes: 'Cân bằng 3 bữa chính dễ ăn ngoài hoặc tự nấu, bổ sung thêm bữa phụ lành mạnh buổi chiều.',
+  powerlifting: {
+    title: 'Thực đơn Powerlifting Tối Ưu Sức Mạnh (~2.850 kcal · Carb cao)',
+    notes: 'Nạp đủ tinh bột trước buổi tập nặng (Squat/Bench/Deadlift) để giữ hiệu suất thần kinh & sức mạnh.',
     meals: [
-      { id: 'md-mt-1', slot: 'Sáng', time: '07:00', foods: 'Phở bò tái (ít bánh, nhiều thịt nạc, bỏ nước béo) + rau thơm', calories: 480, proteinG: 32, carbsG: 54, fatG: 14 },
-      { id: 'md-mt-2', slot: 'Trưa', time: '12:00', foods: 'Cơm văn phòng chọn lọc: 1 chén cơm + 150g cá kho / thịt nạc luộc + rau luộc + canh', calories: 620, proteinG: 40, carbsG: 72, fatG: 18 },
-      { id: 'md-mt-3', slot: 'Bữa phụ', time: '15:30', foods: '20g hạnh nhân / hạt điều rang mộc + 1 quả táo xanh', calories: 210, proteinG: 6, carbsG: 22, fatG: 12 },
-      { id: 'md-mt-4', slot: 'Tối', time: '19:00', foods: '160g thịt nạc vai luộc cuốn bánh tráng rau sống + 1 quả táo', calories: 560, proteinG: 40, carbsG: 58, fatG: 18 },
+      { id: 'md-pl-1', slot: 'Sáng', time: '07:30', foods: '4 trứng ốp la + 1 ổ bánh mì bơ + 1 ly sữa tươi không đường', calories: 680, proteinG: 36, carbsG: 65, fatG: 28 },
+      { id: 'md-pl-2', slot: 'Trưa', time: '12:00', foods: '200g thịt bò xào nấm & bông cải + 220g cơm trắng + canh rau cải', calories: 780, proteinG: 50, carbsG: 92, fatG: 22 },
+      { id: 'md-pl-3', slot: 'Trước tập', time: '16:30', foods: 'Sinh tố tăng cơ: 60g yến mạch + 1 chuối + 1 muỗng Whey + 1 thìa bơ đậu phộng', calories: 620, proteinG: 36, carbsG: 80, fatG: 18 },
+      { id: 'md-pl-4', slot: 'Tối', time: '20:00', foods: '200g thịt bò áp chảo + 220g cơm trắng + canh bí đỏ thịt bằm', calories: 790, proteinG: 52, carbsG: 95, fatG: 22 },
     ],
   },
-  endurance: {
-    title: 'Thực đơn Sức Bền & Chạy Bộ (~2.200 kcal · Giàu Tinh Bột Phức)',
-    notes: 'Ưu tiên tinh bột phức nạp glycogen cơ bắp, uống đủ nước và bổ sung điện giải khi tập dài.',
+  powerbuilding: {
+    title: 'Thực đơn Powerbuilding Khỏe Nặng + Đẹp Cơ (~2.750 kcal)',
+    notes: 'Tập trung Carb quanh buổi tập và duy trì 2.0g Đạm/kg cân nặng mỗi ngày.',
     meals: [
-      { id: 'md-en-1', slot: 'Sáng', time: '06:30', foods: '60g yến mạch + 200ml sữa tươi không đường + 1 chuối + 1 thìa bơ đậu phộng', calories: 510, proteinG: 22, carbsG: 68, fatG: 16 },
-      { id: 'md-en-2', slot: 'Trưa', time: '12:00', foods: 'Mì Ý sốt bò bằm (180g bò nạc + 100g mì khô) + salad xanh', calories: 740, proteinG: 46, carbsG: 94, fatG: 18 },
-      { id: 'md-en-3', slot: 'Trước tập', time: '16:30', foods: '150g khoai lang nướng + 1 ly cà phê đen không đường', calories: 180, proteinG: 4, carbsG: 40, fatG: 1 },
-      { id: 'md-en-4', slot: 'Tối', time: '19:30', foods: '200g thịt bò áp chảo + 220g cơm trắng + canh bí đỏ thịt bằm', calories: 790, proteinG: 52, carbsG: 95, fatG: 22 },
+      { id: 'md-pb-1', slot: 'Sáng', time: '07:30', foods: '60g yến mạch + 200ml sữa tươi không đường + 1 chuối + 1 thìa bơ đậu phộng', calories: 510, proteinG: 22, carbsG: 68, fatG: 16 },
+      { id: 'md-pb-2', slot: 'Trưa', time: '12:00', foods: 'Mì Ý sốt bò bằm (180g bò nạc + 100g mì khô) + salad xanh', calories: 740, proteinG: 46, carbsG: 94, fatG: 18 },
+      { id: 'md-pb-3', slot: 'Sau tập', time: '18:30', foods: 'Sinh tố tăng cơ: 60g yến mạch + 1 chuối + 1 muỗng Whey + 1 thìa bơ đậu phộng', calories: 620, proteinG: 36, carbsG: 80, fatG: 18 },
+      { id: 'md-pb-4', slot: 'Tối', time: '20:00', foods: '200g thịt bò áp chảo + 220g cơm trắng + canh bí đỏ thịt bằm', calories: 790, proteinG: 52, carbsG: 95, fatG: 22 },
     ],
   },
-  rehab: {
-    title: 'Thực đơn Phục Hồi & Chống Viêm Khớp (~1.750 kcal · Giàu Omega-3)',
-    notes: 'Tăng cường cá béo (cá hồi/cá thu) giàu Omega-3, đạm dễ tiêu và rau xanh để hỗ trợ phục hồi mô.',
+  bikini_glute: {
+    title: 'Thực đơn Bikini / Glute Sculpt (~1.850 kcal · Eat Clean Nâng Mông)',
+    notes: 'Đủ đạm & tinh bột tốt nuôi cơ vòng 3 nhưng vẫn giữ vòng eo thon gọn, không tích mỡ thừa.',
     meals: [
-      { id: 'md-rh-1', slot: 'Sáng', time: '07:30', foods: '2 trứng luộc + 150g khoai lang luộc + 1 ly sữa hạt không đường', calories: 350, proteinG: 20, carbsG: 42, fatG: 11 },
-      { id: 'md-rh-2', slot: 'Trưa', time: '12:00', foods: '180g cá hồi / cá thu nướng + 150g cơm gạo lứt + salad rau xanh dầu ô liu', calories: 670, proteinG: 46, carbsG: 54, fatG: 28 },
-      { id: 'md-rh-3', slot: 'Sau tập', time: '18:00', foods: '1 hũ sữa chua Hy Lạp không đường + 1 muỗng Whey + vài hạt óc chó', calories: 320, proteinG: 34, carbsG: 18, fatG: 12 },
-      { id: 'md-rh-4', slot: 'Tối', time: '19:30', foods: '150g tôm hấp + 150g đậu hũ non + salad rau củ sốt dầu mè rang', calories: 440, proteinG: 40, carbsG: 28, fatG: 16 },
+      { id: 'md-bg-1', slot: 'Sáng', time: '07:30', foods: '3 trứng luộc + 2 lát bánh mì nguyên cám + cà phê đen không đường', calories: 420, proteinG: 28, carbsG: 36, fatG: 18 },
+      { id: 'md-bg-2', slot: 'Trưa', time: '12:00', foods: '180g ức gà áp chảo + 150g cơm gạo lứt + bông cải xanh luộc', calories: 560, proteinG: 52, carbsG: 56, fatG: 12 },
+      { id: 'md-bg-3', slot: 'Sau tập', time: '18:30', foods: '1 hũ sữa chua Hy Lạp không đường + 1 muỗng Whey + vài hạt óc chó', calories: 320, proteinG: 34, carbsG: 18, fatG: 12 },
+      { id: 'md-bg-4', slot: 'Tối', time: '19:30', foods: '180g cá hồi áp chảo + 150g khoai lang + măng tây / salad dầu ô liu', calories: 640, proteinG: 44, carbsG: 50, fatG: 28 },
+    ],
+  },
+  functional_conditioning: {
+    title: 'Thực đơn Functional & Conditioning (~2.220 kcal · Giàu Carb Phức)',
+    notes: 'Nạp tinh bột phức cho sức bền thể thao, uống đủ 2.8–3.5L nước kèm điện giải.',
+    meals: [
+      { id: 'md-fc-1', slot: 'Sáng', time: '06:30', foods: '60g yến mạch + 200ml sữa tươi không đường + 1 chuối + 1 thìa bơ đậu phộng', calories: 510, proteinG: 22, carbsG: 68, fatG: 16 },
+      { id: 'md-fc-2', slot: 'Trưa', time: '12:00', foods: 'Mì Ý sốt bò bằm (180g bò nạc + 100g mì khô) + salad xanh', calories: 740, proteinG: 46, carbsG: 94, fatG: 18 },
+      { id: 'md-fc-3', slot: 'Trước tập', time: '16:30', foods: '150g khoai lang nướng + 1 ly cà phê đen không đường', calories: 180, proteinG: 4, carbsG: 40, fatG: 1 },
+      { id: 'md-fc-4', slot: 'Tối', time: '19:30', foods: '200g thịt bò áp chảo + 220g cơm trắng + canh bí đỏ thịt bằm', calories: 790, proteinG: 52, carbsG: 95, fatG: 22 },
+    ],
+  },
+  fat_loss_rehab: {
+    title: 'Thực đơn Fat Loss & Rehab (~1.680 kcal · Giảm mỡ & Chống viêm)',
+    notes: 'Thâm hụt calo khoa học, đạm cao giữ cơ, bổ sung cá béo Omega-3 hỗ trợ khớp và phục hồi.',
+    meals: [
+      { id: 'md-fr-1', slot: 'Sáng', time: '07:30', foods: '2 trứng luộc + 150g khoai lang luộc + 1 ly sữa hạt không đường', calories: 350, proteinG: 20, carbsG: 42, fatG: 11 },
+      { id: 'md-fr-2', slot: 'Trưa', time: '12:00', foods: '180g ức gà áp chảo + 150g cơm gạo lứt + bông cải xanh luộc', calories: 560, proteinG: 52, carbsG: 56, fatG: 12 },
+      { id: 'md-fr-3', slot: 'Trước tập', time: '16:30', foods: '1 quả chuối chín + 1 muỗng Whey Protein Isolate', calories: 230, proteinG: 25, carbsG: 28, fatG: 2 },
+      { id: 'md-fr-4', slot: 'Tối', time: '19:30', foods: '180g cá hồi áp chảo + 150g khoai lang + măng tây / salad dầu ô liu', calories: 640, proteinG: 44, carbsG: 50, fatG: 28 },
     ],
   },
 };

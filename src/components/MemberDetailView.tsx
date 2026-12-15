@@ -439,7 +439,7 @@ export const MemberDetailView: React.FC<Props> = ({
       <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
         {[
           { id: 'metrics', label: 'Chỉ số & Tiến độ', icon: Activity },
-          { id: 'workout', label: 'Mục tiêu & Giáo án tập', icon: Dumbbell },
+          { id: 'workout', label: 'Phong cách & Giáo án tập', icon: Dumbbell },
           { id: 'nutrition', label: 'Chế độ dinh dưỡng', icon: Utensils },
           { id: 'history', label: 'Vân tay & Gia hạn', icon: History },
         ].map((t) => {
@@ -601,7 +601,7 @@ export const MemberDetailView: React.FC<Props> = ({
           {/* Goal Editor */}
           <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-semibold text-white">Thiết lập mục tiêu riêng</h3>
+              <h3 className="text-base font-semibold text-white">Phong cách luyện tập &amp; Định hướng cá nhân</h3>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={handleApplyWorkoutTemplateClick}
@@ -636,7 +636,7 @@ export const MemberDetailView: React.FC<Props> = ({
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Nhóm mục tiêu</label>
+                <label className="block text-xs text-slate-400 mb-1">Phong cách theo đuổi</label>
                 <select
                   value={goalForm.goalType}
                   onChange={(e) => setGoalForm({ ...goalForm, goalType: e.target.value as GoalType })}
@@ -698,6 +698,26 @@ export const MemberDetailView: React.FC<Props> = ({
                   onChange={(e) => setGoalForm({ ...goalForm, injuries: e.target.value })}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
                 />
+              </div>
+            </div>
+
+            {/* Methodology Banner for Selected Training Style */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+              <div className="bg-slate-950/75 border border-indigo-500/25 rounded-xl p-3.5 text-xs">
+                <div className="font-semibold text-indigo-300 mb-1">
+                  🏋️ Phương pháp tập — {GOAL_LABELS[goalForm.goalType].label}
+                </div>
+                <p className="text-slate-300 leading-relaxed">
+                  {GOAL_LABELS[goalForm.goalType].trainingMethod}
+                </p>
+              </div>
+              <div className="bg-slate-950/75 border border-emerald-500/25 rounded-xl p-3.5 text-xs">
+                <div className="font-semibold text-emerald-300 mb-1">
+                  🥗 Chiến lược dinh dưỡng — {GOAL_LABELS[goalForm.goalType].label}
+                </div>
+                <p className="text-slate-300 leading-relaxed">
+                  {GOAL_LABELS[goalForm.goalType].nutritionMethod}
+                </p>
               </div>
             </div>
           </div>

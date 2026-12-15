@@ -1,7 +1,7 @@
 import { doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
 import type { AppState, AuthSession, GymSettings, Member, StaffAccount, TrialLead } from '../types';
 import { createClientSeed } from './data/seed';
-import { daysUntilDate } from './utils/nutrition';
+import { daysUntilDate, normalizeGoalType } from './utils/nutrition';
 import { firestoreDb, isFirebaseConfigured } from './firebaseConfig';
 
 const STORAGE_KEY = 'xgym_pro_fitness_state_v1';
@@ -20,11 +20,20 @@ function ensureAuthDefaults(data: AppState): AppState {
   const staffList = (data.staffAccounts && data.staffAccounts.length > 0 ? data.staffAccounts : seed.staffAccounts || []).map(
     (s) => (s.name.includes('2A Yên Phúc') ? { ...s, name: s.name.replace('2A Yên Phúc', '27A Yên Phúc') } : s)
   );
+  const migratedMembers = (data.members || []).map((m) => ({
+    ...m,
+    goalType: normalizeGoalType(m.goalType, m.gender),
+  }));
+  const migratedLeads = (data.trialLeads || []).map((l) => ({
+    ...l,
+    goalType: normalizeGoalType(l.goalType, 'male'),
+  }));
   return {
     ...data,
     settings: { ...data.settings, gymName: fixedGymName },
+    members: migratedMembers,
     staffAccounts: staffList,
-    trialLeads: data.trialLeads || [],
+    trialLeads: migratedLeads,
   };
 }
 
@@ -124,7 +133,7 @@ export const api = {
         String(payload.expiryDate || '') ||
         new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10),
       ptName: String(payload.ptName || 'Tự tập'),
-      goalType: (payload.goalType as Member['goalType']) || 'fat_loss',
+      goalType: normalizeGoalType(payload.goalType as string, (payload.gender as 'male' | 'female') || 'male'),
       goalSummary: String(payload.goalSummary || 'Cải thiện vóc dáng và sức khỏe tổng thể'),
       targetWeightKg: Number(payload.targetWeightKg) || 65,
       targetBodyFatPct: Number(payload.targetBodyFatPct) || 18,

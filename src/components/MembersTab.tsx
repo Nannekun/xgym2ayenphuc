@@ -71,7 +71,7 @@ export const MembersTab: React.FC<Props> = ({
     activityLevel: 'moderate' as ActivityLevel,
     membershipPlan: 'Gói 6 tháng + PT',
     ptName: ptNames[0] || 'Tự tập',
-    goalType: 'fat_loss' as GoalType,
+    goalType: 'fitness_toning' as GoalType,
     goalSummary: '',
     targetWeightKg: 65,
     targetBodyFatPct: 18,
@@ -176,7 +176,7 @@ export const MembersTab: React.FC<Props> = ({
             onChange={(e) => setGoalFilter(e.target.value)}
             className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 outline-none"
           >
-            <option value="all">Mọi mục tiêu</option>
+            <option value="all">Mọi phong cách</option>
             {Object.entries(GOAL_LABELS).map(([k, v]) => (
               <option key={k} value={k}>
                 {v.label}
@@ -203,7 +203,7 @@ export const MembersTab: React.FC<Props> = ({
             <thead>
               <tr className="border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400 bg-slate-900">
                 <th className="py-3.5 px-4">ID Vân tay &amp; Học viên</th>
-                <th className="py-3.5 px-4">Mục tiêu cá nhân</th>
+                <th className="py-3.5 px-4">Phong cách theo đuổi</th>
                 <th className="py-3.5 px-4">Chỉ số hiện tại / Mục tiêu</th>
                 <th className="py-3.5 px-4">Calo &amp; Đạm/ngày</th>
                 <th className="py-3.5 px-4">Gói tập &amp; Trạng thái</th>
@@ -490,7 +490,7 @@ export const MembersTab: React.FC<Props> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Mục tiêu luyện tập</label>
+                  <label className="block text-xs text-slate-400 mb-1">Phong cách luyện tập</label>
                   <select
                     value={form.goalType}
                     onChange={(e) => setForm({ ...form, goalType: e.target.value as GoalType })}

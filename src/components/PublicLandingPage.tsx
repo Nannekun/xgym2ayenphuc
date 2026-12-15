@@ -44,7 +44,7 @@ export const PublicLandingPage: React.FC<Props> = ({
   const [leadForm, setLeadForm] = useState({
     name: '',
     phone: '',
-    goalType: 'fat_loss' as GoalType,
+    goalType: 'fitness_toning' as GoalType,
     preferredTime: 'Chiều (17:00 – 20:00)',
     note: '',
   });
@@ -70,7 +70,7 @@ export const PublicLandingPage: React.FC<Props> = ({
       setLeadForm({
         name: '',
         phone: '',
-        goalType: 'fat_loss',
+        goalType: 'fitness_toning',
         preferredTime: 'Chiều (17:00 – 20:00)',
         note: '',
       });
@@ -360,7 +360,7 @@ export const PublicLandingPage: React.FC<Props> = ({
                   >
                     {Object.entries(GOAL_LABELS).map(([k, v]) => (
                       <option key={k} value={k}>
-                        Mục tiêu: {v.label}
+                        Phong cách: {v.label}
                       </option>
                     ))}
                   </select>
