@@ -96,6 +96,7 @@ export const MemberDetailView: React.FC<Props> = ({
 
   // New exercise state + smart library picker
   const [selectedDayIdx, setSelectedDayIdx] = useState(0);
+  const [showTemplateConfirm, setShowTemplateConfirm] = useState(false);
   const [selectedMuscleGroup, setSelectedMuscleGroup] = useState<MuscleGroupId>(
     member.gender === 'female' ? 'glutes' : 'chest'
   );
@@ -169,7 +170,7 @@ export const MemberDetailView: React.FC<Props> = ({
     });
   };
 
-  const handleApplyWorkoutTemplate = async () => {
+  const applyWorkoutTemplate = async (mode: 'append' | 'replace') => {
     const tpl = getWorkoutProgramTemplate(goalForm.goalType, goalForm.gender);
     if (!tpl) return;
     const clonedDays = tpl.days.map((d, dIdx) => ({
@@ -180,9 +181,37 @@ export const MemberDetailView: React.FC<Props> = ({
         completed: false,
       })),
     }));
-    await onUpdateMember(member.id, { workoutPlan: clonedDays });
-    setSelectedDayIdx(0);
-    flashSaved(`Đã áp dụng: ${tpl.title}`);
+    const nextPlan = mode === 'append' ? [...member.workoutPlan, ...clonedDays] : clonedDays;
+    await onUpdateMember(member.id, { workoutPlan: nextPlan });
+    setSelectedDayIdx(mode === 'append' ? member.workoutPlan.length : 0);
+    setShowTemplateConfirm(false);
+    flashSaved(
+      mode === 'append'
+        ? `Đã thêm ${clonedDays.length} buổi mẫu nối tiếp vào lịch tập!`
+        : `Đã thay thế bằng: ${tpl.title}`
+    );
+  };
+
+  const handleApplyWorkoutTemplateClick = () => {
+    if (member.workoutPlan.length === 0) {
+      applyWorkoutTemplate('replace');
+    } else {
+      setShowTemplateConfirm(true);
+    }
+  };
+
+  const handleDeleteWorkoutDay = async (dayIdx: number) => {
+    const target = member.workoutPlan[dayIdx];
+    if (!target) return;
+    if (!window.confirm(`Xóa buổi tập "${target.day} — ${target.focus}"?`)) return;
+    const updated = member.workoutPlan.filter((_, i) => i !== dayIdx);
+    await onUpdateMember(member.id, { workoutPlan: updated });
+    if (selectedDayIdx >= updated.length) {
+      setSelectedDayIdx(Math.max(0, updated.length - 1));
+    } else if (selectedDayIdx > dayIdx) {
+      setSelectedDayIdx(selectedDayIdx - 1);
+    }
+    flashSaved(`Đã xóa buổi tập ${target.day}`);
   };
 
   const handleApplyMealDayTemplate = async () => {
@@ -575,7 +604,7 @@ export const MemberDetailView: React.FC<Props> = ({
               <h3 className="text-base font-semibold text-white">Thiết lập mục tiêu riêng</h3>
               <div className="flex flex-wrap items-center gap-2">
                 <button
-                  onClick={handleApplyWorkoutTemplate}
+                  onClick={handleApplyWorkoutTemplateClick}
                   className="bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
@@ -680,21 +709,39 @@ export const MemberDetailView: React.FC<Props> = ({
               <h3 className="text-sm font-semibold text-white">Lịch tập trong tuần</h3>
               <div className="space-y-2">
                 {member.workoutPlan.map((d, idx) => (
-                  <button
+                  <div
                     key={idx}
                     onClick={() => setSelectedDayIdx(idx)}
-                    className={`w-full text-left p-3 rounded-xl border transition cursor-pointer ${
+                    className={`w-full text-left p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ${
                       selectedDayIdx === idx
                         ? 'bg-indigo-600/20 border-indigo-500 text-white'
                         : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
                     }`}
                   >
-                    <div className="font-medium text-sm">{d.day}</div>
-                    <div className="text-xs text-slate-400 mt-0.5">
-                      {d.focus} · {d.exercises.length} bài tập
+                    <div className="min-w-0">
+                      <div className="font-medium text-sm truncate">{d.day}</div>
+                      <div className="text-xs text-slate-400 mt-0.5 truncate">
+                        {d.focus} · {d.exercises.length} bài tập
+                      </div>
                     </div>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteWorkoutDay(idx);
+                      }}
+                      title={`Xóa buổi ${d.day}`}
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 ))}
+                {member.workoutPlan.length === 0 && (
+                  <p className="text-xs text-slate-500 py-3 text-center">
+                    Chưa có buổi tập nào. Hãy thêm buổi mới bên dưới hoặc bấm &quot;Áp dụng giáo án mẫu&quot;.
+                  </p>
+                )}
               </div>
 
               <div className="pt-3 border-t border-slate-800 space-y-2">
@@ -1226,6 +1273,39 @@ export const MemberDetailView: React.FC<Props> = ({
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+      {/* Confirm Merge vs Replace Workout Template Modal */}
+      {showTemplateConfirm && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4">
+            <h3 className="text-base font-bold text-white">Áp dụng giáo án mẫu như thế nào?</h3>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Học viên hiện đang có <strong className="text-white">{member.workoutPlan.length} buổi tập</strong>. Bạn muốn{' '}
+              <strong className="text-emerald-300">thêm nối tiếp</strong> giáo án mẫu (giữ nguyên các buổi đã tạo) hay{' '}
+              <strong className="text-rose-300">thay thế toàn bộ</strong> lịch hiện tại?
+            </p>
+            <div className="flex flex-col gap-2 pt-1">
+              <button
+                onClick={() => applyWorkoutTemplate('append')}
+                className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer"
+              >
+                ➕ Thêm nối tiếp vào lịch hiện có (Giữ các buổi đã tạo)
+              </button>
+              <button
+                onClick={() => applyWorkoutTemplate('replace')}
+                className="w-full py-2.5 px-4 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer"
+              >
+                🔄 Thay thế toàn bộ lịch hiện tại bằng giáo án mẫu
+              </button>
+              <button
+                onClick={() => setShowTemplateConfirm(false)}
+                className="w-full py-2 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs cursor-pointer"
+              >
+                Hủy
+              </button>
+            </div>
           </div>
         </div>
       )}

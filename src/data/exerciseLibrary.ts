@@ -850,45 +850,103 @@ export function getWorkoutProgramTemplate(
       ],
     },
     maintenance: {
-      title: `Giáo án ${gender === 'female' ? 'Nữ' : 'Nam'} Giữ Dáng & Khỏe Toàn Thân`,
+      title: `Giáo án ${gender === 'female' ? 'Nữ' : 'Nam'} Giữ Dáng & Khỏe Toàn Thân (3 buổi/tuần)`,
       days: [
         {
           day: 'Thứ 2',
-          focus: 'Full Body + Chống mỏi cổ vai gáy',
+          focus: 'Thân trên + Giãn cổ vai gáy',
           exercises: [
-            { id: 'mt-1', name: 'Chest Press Machine (Đẩy ngực máy ngồi)', sets: 3, reps: '12', weight: '30kg', restSec: 60 },
-            { id: 'mt-2', name: 'Seated Cable Row (Ngồi kéo cáp giảm mỡ lưng & chống gù)', sets: 3, reps: '12', weight: '30kg', restSec: 60 },
-            { id: 'mt-3', name: 'Goblet Squat (Squat ôm tạ đơn trước ngực)', sets: 3, reps: '12', weight: '12kg', restSec: 60 },
-            { id: 'mt-4', name: 'Face Pull (Kéo dây thừng mở vai, trị đau cổ vai gáy)', sets: 3, reps: '15', weight: '15kg', restSec: 45 },
+            { id: 'mt-1', name: 'Chest Press Machine (Đẩy ngực máy ngồi)', sets: 3, reps: '12', weight: gender === 'female' ? '20kg' : '35kg', restSec: 60 },
+            { id: 'mt-2', name: 'Seated Cable Row (Ngồi kéo cáp giảm mỡ lưng & chống gù)', sets: 3, reps: '12', weight: gender === 'female' ? '20kg' : '35kg', restSec: 60 },
+            { id: 'mt-3', name: 'Dumbbell Shoulder Press (Đẩy vai ngồi tạ đơn)', sets: 3, reps: '12', weight: gender === 'female' ? '5kg/tay' : '10kg/tay', restSec: 60 },
+            { id: 'mt-4', name: 'Face Pull (Kéo dây thừng mở vai, trị đau cổ vai gáy)', sets: 3, reps: '15', weight: '12kg', restSec: 45 },
+          ],
+        },
+        {
+          day: 'Thứ 4',
+          focus: 'Thân dưới (Chân + Mông) + Core',
+          exercises: [
+            { id: 'mt-5', name: 'Goblet Squat (Squat ôm tạ đơn trước ngực)', sets: 3, reps: '12', weight: gender === 'female' ? '10kg' : '16kg', restSec: 60 },
+            { id: 'mt-6', name: 'Romanian Deadlift - RDL (Kéo tạ đùi sau & mông dưới)', sets: 3, reps: '12', weight: gender === 'female' ? '20kg' : '35kg', restSec: 75 },
+            { id: 'mt-7', name: 'Leg Press 45° (Đạp đùi trên máy)', sets: 3, reps: '12', weight: gender === 'female' ? '60kg' : '90kg', restSec: 75 },
+            { id: 'mt-8', name: 'Plank (Chống khuỷu tay siết toàn bộ bụng)', sets: 3, reps: '50 giây', weight: 'Bodyweight', restSec: 45 },
+          ],
+        },
+        {
+          day: 'Thứ 6',
+          focus: 'Full Body nhẹ + Tim mạch & Giãn cơ',
+          exercises: [
+            { id: 'mt-9', name: 'Lat Pulldown (Kéo xô giúp lưng thon gọn chữ Y)', sets: 3, reps: '12', weight: gender === 'female' ? '25kg' : '40kg', restSec: 60 },
+            { id: 'mt-10', name: 'Tricep Rope Pushdown (Kéo dây thừng săn chắc bắp tay sau)', sets: 3, reps: '15', weight: '12kg', restSec: 45 },
+            { id: 'mt-11', name: 'Đạp xe kháng lực (Stationary Bike Zone 2)', sets: 1, reps: '25 phút', weight: 'Level 6', restSec: 0 },
+            { id: 'mt-12', name: 'Giãn cơ toàn thân & Lăn ống Foam Roller', sets: 1, reps: '10 phút', weight: 'Foam Roller', restSec: 0 },
           ],
         },
       ],
     },
     endurance: {
-      title: 'Giáo án Tăng Sức Bền & Hỗ Trợ Chạy Bộ',
+      title: 'Giáo án Tăng Sức Bền & Hỗ Trợ Chạy Bộ (3 buổi/tuần)',
       days: [
         {
-          day: 'Thứ 3',
-          focus: 'Chân đơn + Core + Tempo Run',
+          day: 'Thứ 2',
+          focus: 'Sức mạnh chân đơn + Bắp chân',
           exercises: [
             { id: 'en-1', name: 'Bulgarian Split Squat (Squat 1 chân kê ghế sau)', sets: 3, reps: '12/chân', weight: '8kg/tay', restSec: 60 },
-            { id: 'en-2', name: 'Plank (Chống khuỷu tay siết toàn bộ bụng)', sets: 3, reps: '60 giây', weight: 'Bodyweight', restSec: 45 },
-            { id: 'en-3', name: 'Chạy bộ Tempo / HIIT trên máy chạy', sets: 1, reps: '30 phút', weight: 'Pace 5:45', restSec: 0 },
+            { id: 'en-2', name: 'Seated Leg Curl (Móc đùi sau ngồi — Top khoa học cho đùi sau)', sets: 3, reps: '15', weight: '25kg', restSec: 60 },
+            { id: 'en-3', name: 'Standing Calf Raise (Nhón bắp chân)', sets: 4, reps: '15-20', weight: '25kg', restSec: 45 },
+            { id: 'en-4', name: 'Plank (Chống khuỷu tay siết toàn bộ bụng)', sets: 3, reps: '60 giây', weight: 'Bodyweight', restSec: 45 },
+          ],
+        },
+        {
+          day: 'Thứ 4',
+          focus: 'Chạy Tempo Run + Core chống xoay',
+          exercises: [
+            { id: 'en-5', name: 'Chạy bộ Tempo / HIIT trên máy chạy', sets: 1, reps: '30 phút', weight: 'Pace 5:45', restSec: 0 },
+            { id: 'en-6', name: 'Pallof Press (Giữ dây cáp chống xoay tạo eo đồng hồ cát)', sets: 3, reps: '12/bên', weight: '10kg', restSec: 45 },
+            { id: 'en-7', name: 'Giãn cơ toàn thân & Lăn ống Foam Roller', sets: 1, reps: '10 phút', weight: 'Foam Roller', restSec: 0 },
+          ],
+        },
+        {
+          day: 'Thứ 6',
+          focus: 'Thân trên sức bền + Cardio Zone 2',
+          exercises: [
+            { id: 'en-8', name: 'Lat Pulldown (Kéo xô giúp lưng thon gọn chữ Y)', sets: 3, reps: '15', weight: '30kg', restSec: 60 },
+            { id: 'en-9', name: 'Kettlebell Swing (Vung tạ ấm HIIT đốt mỡ toàn thân)', sets: 4, reps: '20', weight: '12kg', restSec: 45 },
+            { id: 'en-10', name: 'Đạp xe kháng lực (Stationary Bike Zone 2)', sets: 1, reps: '25 phút', weight: 'Level 7', restSec: 0 },
           ],
         },
       ],
     },
     rehab: {
-      title: 'Giáo án Phục Hồi Khớp & Ổn Định Cột Sống',
+      title: 'Giáo án Phục Hồi Khớp & Ổn Định Cột Sống (3 buổi/tuần)',
       days: [
         {
           day: 'Thứ 2',
-          focus: 'Ổn định khớp + Kích hoạt Core an toàn',
+          focus: 'Ổn định khớp gối & Cơ lõi an toàn',
           exercises: [
             { id: 'rh-t1', name: 'Terminal Knee Extension (Ổn định khớp gối với dây Band)', sets: 3, reps: '15/chân', weight: 'Band trung bình', restSec: 45 },
-            { id: 'rh-t2', name: 'Bird-Dog (Ổn định cột sống & giảm đau lưng dưới)', sets: 3, reps: '10/bên', weight: 'Bodyweight', restSec: 45 },
+            { id: 'rh-t2', name: 'Wall Sit (Dựa tường giữ tĩnh khớp gối)', sets: 3, reps: '35-45 giây', weight: 'Bodyweight', restSec: 60 },
             { id: 'rh-t3', name: 'Dead Bug (Siết cơ lõi sâu & Phục hồi tách cơ bụng sau sinh)', sets: 3, reps: '10/bên', weight: 'Bodyweight', restSec: 45 },
             { id: 'rh-t4', name: 'Giãn cơ toàn thân & Lăn ống Foam Roller', sets: 1, reps: '10 phút', weight: 'Foam Roller', restSec: 0 },
+          ],
+        },
+        {
+          day: 'Thứ 4',
+          focus: 'Thân trên không áp lực cột sống',
+          exercises: [
+            { id: 'rh-t5', name: 'Chest Press Machine (Đẩy ngực máy ngồi)', sets: 3, reps: '12', weight: '25kg', restSec: 60 },
+            { id: 'rh-t6', name: 'Seated Cable Row (Ngồi kéo cáp giảm mỡ lưng & chống gù)', sets: 3, reps: '12', weight: '25kg', restSec: 60 },
+            { id: 'rh-t7', name: 'Face Pull (Kéo dây thừng mở vai, trị đau cổ vai gáy)', sets: 3, reps: '15', weight: '10kg', restSec: 45 },
+            { id: 'rh-t8', name: 'Bird-Dog (Ổn định cột sống & giảm đau lưng dưới)', sets: 3, reps: '10/bên', weight: 'Bodyweight', restSec: 45 },
+          ],
+        },
+        {
+          day: 'Thứ 6',
+          focus: 'Kích hoạt Mông-Đùi nhẹ + Đạp xe phục hồi',
+          exercises: [
+            { id: 'rh-t9', name: 'Glute Bridge với Mini Band (Kích hoạt mông & phục hồi sau sinh)', sets: 4, reps: '15', weight: 'Mini Band', restSec: 45 },
+            { id: 'rh-t10', name: 'Seated Leg Curl (Móc đùi sau ngồi — Top khoa học cho đùi sau)', sets: 3, reps: '12', weight: '20kg', restSec: 60 },
+            { id: 'rh-t11', name: 'Đạp xe kháng lực (Stationary Bike Zone 2)', sets: 1, reps: '20 phút', weight: 'Level 4-5', restSec: 0 },
           ],
         },
       ],
