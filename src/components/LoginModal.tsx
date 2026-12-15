@@ -31,9 +31,9 @@ export const LoginModal: React.FC<Props> = ({ onClose, onLogin }) => {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="relative bg-slate-900 border border-amber-500/35 rounded-3xl w-full max-w-md overflow-hidden shadow-[0_0_60px_rgba(185,28,28,0.35)]">
-        {/* Festive Christmas + Brand Logo Hero Banner */}
-        <div className="relative bg-gradient-to-b from-[#6b0f12] via-[#4a0a0d] to-slate-900 pt-6 pb-5 px-6 text-center border-b border-amber-500/20 overflow-hidden">
+      <div className="relative bg-[#121215] border border-red-800/45 rounded-3xl w-full max-w-md overflow-hidden shadow-[0_0_50px_rgba(185,28,28,0.28)]">
+        {/* Minimalist Black & Red Brand Header */}
+        <div className="relative bg-gradient-to-b from-[#3f090b] via-[#1c090a] to-[#121215] pt-6 pb-5 px-6 text-center border-b border-zinc-800 overflow-hidden">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 p-1.5 rounded-full bg-black/30 hover:bg-black/50 text-slate-200 hover:text-white transition cursor-pointer z-10"
@@ -47,28 +47,25 @@ export const LoginModal: React.FC<Props> = ({ onClose, onLogin }) => {
 
           {/* Brand Logo */}
           <div className="relative inline-block">
-            <div className="w-24 h-24 rounded-2xl overflow-hidden ring-2 ring-amber-400/70 shadow-[0_0_25px_rgba(250,204,21,0.35)] mx-auto bg-[#5c0b0e]">
+            <div className="w-24 h-24 rounded-2xl overflow-hidden ring-1 ring-red-500/60 shadow-lg mx-auto bg-[#5c0b0e]">
               <img
                 src="./xgym-logo.jpg"
                 alt="XGYM FITNESS — 27A Yên Phúc, TP. Vinh"
                 className="w-full h-full object-cover"
               />
             </div>
-            <span className="absolute -top-2.5 -right-2.5 text-lg select-none float-slow" aria-hidden="true">
-              🎄
-            </span>
           </div>
 
           <h3 className="text-lg font-extrabold text-white tracking-wide mt-3">
             XGYM FITNESS
           </h3>
-          <p className="text-[11px] text-amber-200/90 font-medium tracking-wider uppercase">
+          <p className="text-[11px] text-zinc-400 font-medium tracking-wider uppercase">
             27A Yên Phúc · TP. Vinh
           </p>
 
-          <div className="inline-flex items-center gap-1.5 mt-2.5 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/35 text-[11px] text-emerald-300 font-medium">
-            <Sparkles className="w-3 h-3 text-amber-300" />
-            Merry Christmas · Đăng nhập Hội viên / PT / Admin
+          <div className="inline-flex items-center gap-1.5 mt-2.5 px-3 py-1 rounded-full bg-red-950/60 border border-red-700/40 text-[11px] text-red-200 font-medium">
+            <Sparkles className="w-3 h-3 text-red-400" />
+            Đăng nhập Hội viên · PT · Admin
           </div>
         </div>
 
@@ -115,7 +112,7 @@ export const LoginModal: React.FC<Props> = ({ onClose, onLogin }) => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-red-700 via-red-600 to-amber-600 hover:from-red-600 hover:to-amber-500 disabled:opacity-50 text-white font-semibold text-sm py-2.5 rounded-xl transition cursor-pointer shadow-lg shadow-red-900/40"
+            className="w-full bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white font-semibold text-sm py-2.5 rounded-xl transition cursor-pointer"
           >
             {loading ? 'Đang kiểm tra...' : 'Đăng nhập hệ thống'}
           </button>

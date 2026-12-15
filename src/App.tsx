@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Snowflake,
 } from 'lucide-react';
-import { ChristmasLightsBar, SnowfallOverlay } from './components/ChristmasDecor';
+import { SnowfallOverlay } from './components/ChristmasDecor';
 import type { AppState, AuthSession, GymSettings, Member, StaffAccount, TrialLead } from './types';
 import { api } from './api';
 import { OverviewTab } from './components/OverviewTab';
@@ -257,12 +257,11 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col relative">
       <SnowfallOverlay enabled={snowEnabled} />
-      {/* Authenticated Navbar */}
-      <header className="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-red-900/40">
-        <ChristmasLightsBar />
+      {/* Authenticated Navbar — Minimalist Black & Red */}
+      <header className="sticky top-0 z-30 bg-[#09090b]/95 backdrop-blur-md border-b border-red-900/35">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl overflow-hidden ring-2 ring-amber-400/60 shadow-lg shadow-red-900/35 shrink-0 bg-[#5c0b0e]">
+            <div className="w-10 h-10 rounded-xl overflow-hidden ring-1 ring-red-600/60 shrink-0 bg-[#5c0b0e]">
               <img src="./xgym-logo.jpg" alt="XGYM FITNESS" className="w-full h-full object-cover" />
             </div>
             <div>

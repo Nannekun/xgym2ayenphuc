@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import type { GoalType, GymSettings } from '../types';
 import { GOAL_LABELS } from '../utils/nutrition';
-import { ChristmasLightsBar, ChristmasTreeSvg, SnowfallOverlay } from './ChristmasDecor';
+import { ChristmasTreeSvg, SnowfallOverlay } from './ChristmasDecor';
 import { TrainingStyleGuideCard } from './TrainingStyleGuideCard';
 
 interface Props {
@@ -85,12 +85,11 @@ export const PublicLandingPage: React.FC<Props> = ({
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col relative">
       <SnowfallOverlay enabled={snowEnabled} />
 
-      {/* Top Brand Header + Twinkling Christmas Lights */}
-      <header className="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-lg border-b border-red-900/40">
-        <ChristmasLightsBar />
+      {/* Top Brand Header — Minimalist Black & Red */}
+      <header className="sticky top-0 z-30 bg-[#09090b]/95 backdrop-blur-md border-b border-red-900/35">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl overflow-hidden ring-2 ring-amber-400/60 shadow-lg shadow-red-900/40 shrink-0 bg-[#5c0b0e]">
+            <div className="w-10 h-10 rounded-xl overflow-hidden ring-1 ring-red-600/60 shrink-0 bg-[#5c0b0e]">
               <img
                 src="./xgym-logo.jpg"
                 alt="XGYM FITNESS Logo"
@@ -98,21 +97,20 @@ export const PublicLandingPage: React.FC<Props> = ({
               />
             </div>
             <div>
-              <div className="font-extrabold tracking-tight text-white text-sm sm:text-base flex items-center gap-1.5">
+              <div className="font-extrabold tracking-wide text-white text-sm sm:text-base">
                 XGYM FITNESS
-                <span className="text-sm" aria-hidden="true">🎄</span>
               </div>
-              <div className="text-[11px] text-amber-200/80 flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-amber-400" />
+              <div className="text-[11px] text-zinc-400 flex items-center gap-1">
+                <MapPin className="w-3 h-3 text-red-500" />
                 27A Yên Phúc · TP. Vinh
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden md:flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-slate-300">
+            <div className="hidden md:flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-zinc-900 border border-zinc-800">
+              <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+              <span className="text-zinc-300">
                 Hiện tại: <strong className="text-white">{insideCount}/{maxCap}</strong> ·{' '}
                 <span className={crowdStatus.color}>{crowdStatus.label}</span>
               </span>
@@ -123,8 +121,8 @@ export const PublicLandingPage: React.FC<Props> = ({
               title={snowEnabled ? 'Tắt hiệu ứng tuyết rơi' : 'Bật hiệu ứng tuyết rơi'}
               className={`p-2 rounded-xl border text-xs transition cursor-pointer ${
                 snowEnabled
-                  ? 'bg-sky-500/15 border-sky-400/40 text-sky-300'
-                  : 'bg-slate-900 border-slate-800 text-slate-500'
+                  ? 'bg-zinc-900 border-red-600/40 text-zinc-200'
+                  : 'bg-zinc-950 border-zinc-800 text-zinc-500'
               }`}
             >
               <Snowflake className="w-4 h-4" />
@@ -132,7 +130,7 @@ export const PublicLandingPage: React.FC<Props> = ({
 
             <button
               onClick={onOpenLogin}
-              className="bg-gradient-to-r from-red-700 to-amber-600 hover:from-red-600 hover:to-amber-500 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition cursor-pointer flex items-center gap-2 shadow-lg shadow-red-900/35"
+              className="bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition cursor-pointer flex items-center gap-2"
             >
               <LogIn className="w-4 h-4" />
               Đăng nhập
@@ -141,20 +139,18 @@ export const PublicLandingPage: React.FC<Props> = ({
         </div>
       </header>
 
-      {/* Festive Christmas Hero Section */}
-      <section className="relative overflow-hidden border-b border-red-900/30">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-red-950/60 via-slate-950 to-slate-950 pointer-events-none" />
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-18 relative grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      {/* Hero Section — Minimalist Black & Red */}
+      <section className="relative overflow-hidden border-b border-zinc-900">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-red-950/35 via-[#09090b] to-[#09090b] pointer-events-none" />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 relative grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-6">
-            {/* Christmas Greeting Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-950/70 border border-amber-500/40 text-amber-200 text-xs font-medium shadow-md">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              🎅 Merry Christmas 2026 · Smart Gym 27A Yên Phúc, TP. Vinh
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/50 border border-red-700/40 text-red-200 text-xs font-medium">
+              <Sparkles className="w-3.5 h-3.5 text-red-400" />
+              Merry Christmas · Smart Gym 27A Yên Phúc, TP. Vinh
             </div>
 
-            {/* Brand Showcase Row */}
             <div className="flex items-center gap-4">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden ring-2 ring-amber-400/70 shadow-[0_0_30px_rgba(220,38,38,0.4)] shrink-0 bg-[#5c0b0e]">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden ring-1 ring-red-600/60 shadow-[0_0_24px_rgba(220,38,38,0.28)] shrink-0 bg-[#5c0b0e]">
                 <img
                   src="./xgym-logo.jpg"
                   alt="XGYM FITNESS 27A Yên Phúc TP. Vinh"
@@ -164,28 +160,28 @@ export const PublicLandingPage: React.FC<Props> = ({
               <div>
                 <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-[1.15]">
                   Tập Luyện Chuẩn Khoa Học.{' '}
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-red-400 to-emerald-400">
-                    Đón Giáng Sinh Rực Rỡ.
+                  <span className="text-red-500">
+                    Định Hình Phong Cách Riêng.
                   </span>
                 </h1>
               </div>
             </div>
 
-            <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-xl">
-              Tại <strong className="text-amber-200">XGYM FITNESS — 27A Yên Phúc, TP. Vinh</strong>, mỗi hội viên đều có hồ sơ chỉ số InBody riêng, giáo án luyện tập thiết kế theo mục tiêu cá nhân và thực đơn TDEE/Macro chuẩn xác — theo dõi trực tiếp trên điện thoại mỗi ngày.
+            <p className="text-zinc-400 text-sm sm:text-base leading-relaxed max-w-xl">
+              Tại <strong className="text-white">XGYM FITNESS — 27A Yên Phúc, TP. Vinh</strong>, mỗi hội viên đều có hồ sơ chỉ số InBody riêng, giáo án luyện tập thiết kế theo phong cách cá nhân và thực đơn TDEE/Macro chuẩn xác.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
                 href="#dang-ky-tap-thu"
-                className="bg-gradient-to-r from-red-700 via-red-600 to-amber-600 hover:from-red-600 hover:to-amber-500 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-lg shadow-red-900/40 transition inline-flex items-center gap-2"
+                className="bg-red-600 hover:bg-red-500 text-white font-semibold text-sm px-6 py-3 rounded-xl transition inline-flex items-center gap-2"
               >
-                🎁 Nhận tập thử &amp; đo InBody miễn phí
+                Đăng ký tập thử &amp; đo InBody miễn phí
                 <ArrowRight className="w-4 h-4" />
               </a>
               <button
                 onClick={onOpenLogin}
-                className="bg-slate-900/90 hover:bg-slate-800 border border-amber-500/35 text-amber-100 font-medium text-sm px-5 py-3 rounded-xl transition cursor-pointer"
+                className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-medium text-sm px-5 py-3 rounded-xl transition cursor-pointer"
               >
                 Tôi là Hội viên / PT
               </button>
@@ -325,8 +321,8 @@ export const PublicLandingPage: React.FC<Props> = ({
               onClick={() => setSelectedStylePreview(key)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                 selectedStylePreview === key
-                  ? 'bg-gradient-to-r from-red-700 to-amber-600 text-white border-amber-400/60 shadow-lg shadow-red-900/30'
-                  : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-700'
+                  ? 'bg-red-600 text-white border-red-500'
+                  : 'bg-zinc-900 text-zinc-300 border-zinc-800 hover:border-zinc-700'
               }`}
             >
               {meta.label}
@@ -339,7 +335,7 @@ export const PublicLandingPage: React.FC<Props> = ({
 
       {/* Christmas Free Trial Lead Capture Section */}
       <section id="dang-ky-tap-thu" className="max-w-4xl mx-auto px-4 sm:px-6 pb-16 w-full">
-        <div className="relative overflow-hidden bg-gradient-to-br from-red-950/75 via-slate-900 to-emerald-950/50 border border-amber-500/35 rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <div className="relative overflow-hidden bg-zinc-900/90 border border-red-700/40 rounded-3xl p-6 sm:p-8 shadow-2xl">
           <ChristmasTreeSvg className="w-24 h-28 absolute -left-3 -bottom-2 opacity-25 pointer-events-none" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center relative">
             <div className="space-y-3">
@@ -409,9 +405,9 @@ export const PublicLandingPage: React.FC<Props> = ({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-gradient-to-r from-red-700 via-red-600 to-amber-600 hover:from-red-600 hover:to-amber-500 disabled:opacity-50 text-white font-semibold text-sm py-3 rounded-xl transition cursor-pointer shadow-lg shadow-red-900/40"
+                  className="w-full bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white font-semibold text-sm py-3 rounded-xl transition cursor-pointer"
                 >
-                  {submitting ? 'Đang gửi...' : '🎁 Gửi đăng ký tập thử miễn phí'}
+                  {submitting ? 'Đang gửi...' : 'Gửi đăng ký tập thử miễn phí'}
                 </button>
               </form>
             )}

@@ -4,8 +4,8 @@
   "description": "Hệ thống kiểm soát lưu lượng vân tay, theo dõi chỉ số và cá nhân hóa luyện tập & dinh dưỡng cho học viên XGYM FITNESS — 27A Yên Phúc, TP. Vinh.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#991b1b",
+  "background_color": "#09090b",
+  "theme_color": "#b91c1c",
   "icons": [
     {
       "src": "./xgym-logo.jpg",
