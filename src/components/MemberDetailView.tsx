@@ -18,7 +18,7 @@ import {
 import {
   EXERCISE_LIBRARY,
   MUSCLE_GROUPS,
-  WORKOUT_PROGRAM_TEMPLATES,
+  getWorkoutProgramTemplate,
   type MuscleGroupId,
 } from '../data/exerciseLibrary';
 import {
@@ -83,8 +83,9 @@ export const MemberDetailView: React.FC<Props> = ({
     note: '',
   });
 
-  // Goal editing state
+  // Goal & gender editing state
   const [goalForm, setGoalForm] = useState({
+    gender: member.gender,
     goalType: member.goalType,
     goalSummary: member.goalSummary,
     targetWeightKg: member.targetWeightKg,
@@ -95,7 +96,10 @@ export const MemberDetailView: React.FC<Props> = ({
 
   // New exercise state + smart library picker
   const [selectedDayIdx, setSelectedDayIdx] = useState(0);
-  const [selectedMuscleGroup, setSelectedMuscleGroup] = useState<MuscleGroupId>('chest');
+  const [selectedMuscleGroup, setSelectedMuscleGroup] = useState<MuscleGroupId>(
+    member.gender === 'female' ? 'glutes' : 'chest'
+  );
+  const [exGenderFilter, setExGenderFilter] = useState<'member' | 'all' | 'female' | 'male'>('member');
   const [filterExByGoal, setFilterExByGoal] = useState(false);
   const [selectedExTemplateId, setSelectedExTemplateId] = useState('');
   const [newEx, setNewEx] = useState({ name: '', sets: 3, reps: '12', weight: '', restSec: 60, note: '' });
@@ -116,9 +120,21 @@ export const MemberDetailView: React.FC<Props> = ({
     fatG: 14,
   });
 
-  const filteredExercises = EXERCISE_LIBRARY.filter(
-    (ex) => ex.muscleGroup === selectedMuscleGroup && (!filterExByGoal || ex.goals.includes(goalForm.goalType))
-  );
+  const filteredExercises = EXERCISE_LIBRARY.filter((ex) => {
+    if (ex.muscleGroup !== selectedMuscleGroup) return false;
+    if (filterExByGoal && !ex.goals.includes(goalForm.goalType)) return false;
+    if (exGenderFilter === 'member') {
+      return ex.genderFocus === 'both' || ex.genderFocus === goalForm.gender;
+    }
+    if (exGenderFilter === 'female') return ex.genderFocus === 'female' || ex.genderFocus === 'both';
+    if (exGenderFilter === 'male') return ex.genderFocus === 'male' || ex.genderFocus === 'both';
+    return true;
+  }).sort((a, b) => {
+    // Prioritize gender-specific top exercises first!
+    const aMatch = a.genderFocus === goalForm.gender ? 0 : 1;
+    const bMatch = b.genderFocus === goalForm.gender ? 0 : 1;
+    return aMatch - bMatch;
+  });
 
   const filteredMeals = MEAL_LIBRARY.filter(
     (ml) => ml.category === selectedMealCat && (!filterMealByGoal || ml.goals.includes(goalForm.goalType))
@@ -154,7 +170,7 @@ export const MemberDetailView: React.FC<Props> = ({
   };
 
   const handleApplyWorkoutTemplate = async () => {
-    const tpl = WORKOUT_PROGRAM_TEMPLATES[goalForm.goalType];
+    const tpl = getWorkoutProgramTemplate(goalForm.goalType, goalForm.gender);
     if (!tpl) return;
     const clonedDays = tpl.days.map((d, dIdx) => ({
       ...d,
@@ -563,7 +579,7 @@ export const MemberDetailView: React.FC<Props> = ({
                   className="bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  Áp dụng giáo án mẫu ({GOAL_LABELS[goalForm.goalType].label})
+                  Áp dụng giáo án mẫu ({goalForm.gender === 'female' ? 'Nữ' : 'Nam'} · {GOAL_LABELS[goalForm.goalType].label})
                 </button>
                 <button
                   onClick={handleSaveGoal}
@@ -573,7 +589,23 @@ export const MemberDetailView: React.FC<Props> = ({
                 </button>
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+              <div>
+                <label className="block text-xs text-slate-400 mb-1">Giới tính (Lọc bài tập)</label>
+                <select
+                  value={goalForm.gender}
+                  onChange={(e) => {
+                    const g = e.target.value as 'male' | 'female';
+                    setGoalForm({ ...goalForm, gender: g });
+                    setSelectedMuscleGroup(g === 'female' ? 'glutes' : 'chest');
+                    setSelectedExTemplateId('');
+                  }}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                >
+                  <option value="male">👨 Nam</option>
+                  <option value="female">👩 Nữ</option>
+                </select>
+              </div>
               <div>
                 <label className="block text-xs text-slate-400 mb-1">Nhóm mục tiêu</label>
                 <select
@@ -767,9 +799,28 @@ export const MemberDetailView: React.FC<Props> = ({
                       </label>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <div>
-                        <label className="block text-[11px] text-slate-400 mb-1">1. Chọn nhóm cơ / chủ đề</label>
+                        <label className="block text-[11px] text-slate-400 mb-1">1. Đối tượng Nam / Nữ</label>
+                        <select
+                          value={exGenderFilter}
+                          onChange={(e) => {
+                            setExGenderFilter(e.target.value as 'member' | 'all' | 'female' | 'male');
+                            setSelectedExTemplateId('');
+                          }}
+                          className="w-full bg-slate-950 border border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                        >
+                          <option value="member">
+                            Tự động ({goalForm.gender === 'female' ? '👩 Bài tốt nhất cho Nữ' : '👨 Bài tốt nhất cho Nam'})
+                          </option>
+                          <option value="female">👩 Chuyên cho Nữ</option>
+                          <option value="male">👨 Chuyên cho Nam</option>
+                          <option value="all">Tất cả Nam &amp; Nữ</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-[11px] text-slate-400 mb-1">2. Chọn nhóm cơ / chủ đề</label>
                         <select
                           value={selectedMuscleGroup}
                           onChange={(e) => {
@@ -788,7 +839,7 @@ export const MemberDetailView: React.FC<Props> = ({
 
                       <div>
                         <label className="block text-[11px] text-slate-400 mb-1">
-                          2. Chọn bài tập gợi ý ({filteredExercises.length} bài)
+                          3. Chọn bài tập gợi ý ({filteredExercises.length} bài)
                         </label>
                         <select
                           value={selectedExTemplateId}
@@ -796,11 +847,20 @@ export const MemberDetailView: React.FC<Props> = ({
                           className="w-full bg-slate-950 border border-indigo-500/50 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs text-white outline-none"
                         >
                           <option value="">— Xổ danh sách bài tập để chọn —</option>
-                          {filteredExercises.map((ex) => (
-                            <option key={ex.id} value={ex.id}>
-                              {ex.name} ({ex.defaultSets}×{ex.defaultReps})
-                            </option>
-                          ))}
+                          {filteredExercises.map((ex) => {
+                            const tag =
+                              ex.genderFocus === 'female'
+                                ? '[Nữ] '
+                                : ex.genderFocus === 'male'
+                                ? '[Nam] '
+                                : '';
+                            return (
+                              <option key={ex.id} value={ex.id}>
+                                {tag}
+                                {ex.name} ({ex.defaultSets}×{ex.defaultReps})
+                              </option>
+                            );
+                          })}
                         </select>
                       </div>
                     </div>

@@ -47,6 +47,7 @@ export const MembersTab: React.FC<Props> = ({
 }) => {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'inside' | 'expiring' | 'inactive'>('all');
+  const [genderFilter, setGenderFilter] = useState<'all' | 'male' | 'female'>('all');
   const [goalFilter, setGoalFilter] = useState<string>('all');
   const [showAddModal, setShowAddModal] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Member | null>(null);
@@ -87,6 +88,7 @@ export const MembersTab: React.FC<Props> = ({
       m.ptName.toLowerCase().includes(q);
 
     if (!matchSearch) return false;
+    if (genderFilter !== 'all' && m.gender !== genderFilter) return false;
     if (goalFilter !== 'all' && m.goalType !== goalFilter) return false;
     if (filter === 'inside') return m.isInsideGym;
     if (filter === 'expiring') return daysUntilDate(m.expiryDate) <= 7;
@@ -160,6 +162,16 @@ export const MembersTab: React.FC<Props> = ({
           </div>
 
           <select
+            value={genderFilter}
+            onChange={(e) => setGenderFilter(e.target.value as 'all' | 'male' | 'female')}
+            className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 outline-none"
+          >
+            <option value="all">Nam &amp; Nữ</option>
+            <option value="male">👨 Nam</option>
+            <option value="female">👩 Nữ</option>
+          </select>
+
+          <select
             value={goalFilter}
             onChange={(e) => setGoalFilter(e.target.value)}
             className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 outline-none"
@@ -221,12 +233,23 @@ export const MembersTab: React.FC<Props> = ({
                           )}
                         </div>
                         <div>
-                          <button
-                            onClick={() => onSelectMember(m)}
-                            className="font-medium text-white hover:text-indigo-400 transition cursor-pointer text-left"
-                          >
-                            {m.name}
-                          </button>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={() => onSelectMember(m)}
+                              className="font-medium text-white hover:text-indigo-400 transition cursor-pointer text-left"
+                            >
+                              {m.name}
+                            </button>
+                            <span
+                              className={`text-[10px] px-1.5 py-0.5 rounded-md border ${
+                                m.gender === 'female'
+                                  ? 'bg-pink-500/15 text-pink-300 border-pink-500/30'
+                                  : 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                              }`}
+                            >
+                              {m.gender === 'female' ? 'Nữ' : 'Nam'}
+                            </span>
+                          </div>
                           <div className="text-xs text-slate-400">
                             {m.phone} · {m.ptName}
                           </div>
