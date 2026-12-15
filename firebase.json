@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "xgym27ayenphuc",
     "public": "dist",
     "ignore": [
       "firebase.json",

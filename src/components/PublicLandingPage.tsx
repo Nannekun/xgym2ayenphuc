@@ -89,7 +89,7 @@ export const PublicLandingPage: React.FC<Props> = ({
               </div>
               <div className="text-[11px] text-slate-400 flex items-center gap-1">
                 <MapPin className="w-3 h-3 text-indigo-400" />
-                2A Yên Phúc
+                27A Yên Phúc
               </div>
             </div>
           </div>
@@ -121,7 +121,7 @@ export const PublicLandingPage: React.FC<Props> = ({
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-medium">
               <Sparkles className="w-3.5 h-3.5" />
-              Smart Gym Tiên Phong Tại 2A Yên Phúc
+              Smart Gym Tiên Phong Tại 27A Yên Phúc
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.15]">
@@ -272,7 +272,7 @@ export const PublicLandingPage: React.FC<Props> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
             <div className="space-y-3">
               <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-                Ưu đãi trải nghiệm tại 2A Yên Phúc
+                Ưu đãi trải nghiệm tại 27A Yên Phúc
               </span>
               <h2 className="text-2xl font-bold text-white">
                 Đăng ký tập thử &amp; đo InBody miễn phí
@@ -287,7 +287,7 @@ export const PublicLandingPage: React.FC<Props> = ({
                 <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
                 <div className="text-base font-bold text-white">Đăng ký thành công!</div>
                 <p className="text-xs text-emerald-200">
-                  Đội ngũ XGYM PRO FITNESS (2A Yên Phúc) đã nhận được thông tin và sẽ liên hệ xác nhận lịch đo InBody sớm nhất.
+                  Đội ngũ XGYM PRO FITNESS (27A Yên Phúc) đã nhận được thông tin và sẽ liên hệ xác nhận lịch đo InBody sớm nhất.
                 </p>
                 <button
                   onClick={() => setSubmitted(false)}
@@ -349,7 +349,7 @@ export const PublicLandingPage: React.FC<Props> = ({
 
       {/* Footer */}
       <footer className="mt-auto border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
-        © {new Date().getFullYear()} <strong className="text-slate-300">XGYM PRO FITNESS</strong> · Địa chỉ: 2A Yên Phúc · Hệ thống quản lý &amp; cá nhân hóa học viên thông minh
+        © {new Date().getFullYear()} <strong className="text-slate-300">XGYM PRO FITNESS</strong> · Địa chỉ: 27A Yên Phúc · Hệ thống quản lý &amp; cá nhân hóa học viên thông minh
       </footer>
     </div>
   );

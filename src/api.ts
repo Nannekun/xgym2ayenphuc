@@ -14,9 +14,16 @@ function normalizePhone(s: string) {
 
 function ensureAuthDefaults(data: AppState): AppState {
   const seed = createClientSeed();
+  const fixedGymName = data.settings?.gymName?.includes('2A Yên Phúc')
+    ? data.settings.gymName.replace('2A Yên Phúc', '27A Yên Phúc')
+    : data.settings?.gymName || seed.settings.gymName;
+  const staffList = (data.staffAccounts && data.staffAccounts.length > 0 ? data.staffAccounts : seed.staffAccounts || []).map(
+    (s) => (s.name.includes('2A Yên Phúc') ? { ...s, name: s.name.replace('2A Yên Phúc', '27A Yên Phúc') } : s)
+  );
   return {
     ...data,
-    staffAccounts: data.staffAccounts && data.staffAccounts.length > 0 ? data.staffAccounts : seed.staffAccounts,
+    settings: { ...data.settings, gymName: fixedGymName },
+    staffAccounts: staffList,
     trialLeads: data.trialLeads || [],
   };
 }

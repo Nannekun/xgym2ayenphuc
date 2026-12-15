@@ -104,7 +104,7 @@ export const AdminAccountsTab: React.FC<Props> = ({
               <div className="flex items-center gap-1.5 self-end sm:self-center">
                 <button
                   onClick={() => {
-                    const msg = `Tài khoản XGYM PRO FITNESS (https://xgym2ayenphuc.web.app)\nTên: ${s.name}\nTài khoản: ${s.username}\nMật khẩu: ${s.password}`;
+                    const msg = `Tài khoản XGYM PRO FITNESS (https://xgym27ayenphuc.web.app)\nTên: ${s.name}\nTài khoản: ${s.username}\nMật khẩu: ${s.password}`;
                     navigator.clipboard.writeText(msg);
                     setCopiedId(s.id);
                     setTimeout(() => setCopiedId(null), 2000);

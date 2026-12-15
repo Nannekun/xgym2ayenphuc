@@ -583,7 +583,7 @@ export const MembersTab: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => {
-                  const text = `Thông tin đăng nhập XGYM PRO FITNESS (https://xgym2ayenphuc.web.app)\nHọc viên: ${pwdTarget.name}\nTài khoản: ${pwdTarget.deviceUserId}\nMật khẩu: ${newMemberPwd}`;
+                  const text = `Thông tin đăng nhập XGYM PRO FITNESS (https://xgym27ayenphuc.web.app)\nHọc viên: ${pwdTarget.name}\nTài khoản: ${pwdTarget.deviceUserId}\nMật khẩu: ${newMemberPwd}`;
                   navigator.clipboard.writeText(text);
                   setCopiedId(pwdTarget.id);
                   setTimeout(() => setCopiedId(null), 2000);

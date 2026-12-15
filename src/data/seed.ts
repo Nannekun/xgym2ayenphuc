@@ -26,7 +26,7 @@ function minsAgoIso(mins: number) {
 export function createClientSeed(): AppState {
   return {
     settings: {
-      gymName: 'XGYM PRO FITNESS — 2A Yên Phúc',
+      gymName: 'XGYM PRO FITNESS — 27A Yên Phúc',
       maxCapacity: 45,
       warningThresholdPct: 80,
       deviceBrand: 'Máy vân tay cửa chính (ZKTeco / Ronald Jack)',
@@ -560,7 +560,7 @@ export function createClientSeed(): AppState {
         id: 'staff-admin',
         username: 'admin',
         password: 'xgym2026',
-        name: 'Quản trị XGYM 2A Yên Phúc',
+        name: 'Quản trị XGYM 27A Yên Phúc',
         role: 'admin',
         phone: '0900 000 000',
         active: true,
