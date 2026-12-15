@@ -245,6 +245,10 @@ export const api = {
       waistCm: number;
       chestCm?: number;
       hipCm?: number;
+      shoulderCm?: number;
+      armCm?: number;
+      thighCm?: number;
+      calfCm?: number;
       note?: string;
     }
   ): Promise<Member> {

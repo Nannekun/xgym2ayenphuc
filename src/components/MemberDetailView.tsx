@@ -66,6 +66,10 @@ interface Props {
       waistCm: number;
       chestCm?: number;
       hipCm?: number;
+      shoulderCm?: number;
+      armCm?: number;
+      thighCm?: number;
+      calfCm?: number;
       note?: string;
     }
   ) => Promise<void>;
@@ -94,6 +98,10 @@ export const MemberDetailView: React.FC<Props> = ({
     waistCm: latest?.waistCm ?? 82,
     chestCm: latest?.chestCm ?? '',
     hipCm: latest?.hipCm ?? '',
+    shoulderCm: latest?.shoulderCm ?? '',
+    armCm: latest?.armCm ?? '',
+    thighCm: latest?.thighCm ?? '',
+    calfCm: latest?.calfCm ?? '',
     note: '',
   });
 
@@ -266,6 +274,10 @@ export const MemberDetailView: React.FC<Props> = ({
       waistCm: Number(metricForm.waistCm),
       chestCm: metricForm.chestCm ? Number(metricForm.chestCm) : undefined,
       hipCm: metricForm.hipCm ? Number(metricForm.hipCm) : undefined,
+      shoulderCm: metricForm.shoulderCm ? Number(metricForm.shoulderCm) : undefined,
+      armCm: metricForm.armCm ? Number(metricForm.armCm) : undefined,
+      thighCm: metricForm.thighCm ? Number(metricForm.thighCm) : undefined,
+      calfCm: metricForm.calfCm ? Number(metricForm.calfCm) : undefined,
       note: metricForm.note,
     });
     setMetricForm((prev) => ({ ...prev, note: '' }));
@@ -584,7 +596,18 @@ export const MemberDetailView: React.FC<Props> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Vòng eo (cm)</label>
+                  <label className="block text-xs text-slate-400 mb-1">Vòng 1 / Ngực (cm)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={metricForm.chestCm}
+                    onChange={(e) => setMetricForm({ ...metricForm, chestCm: e.target.value })}
+                    placeholder="VD: 92"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Vòng 2 / Eo (cm)</label>
                   <input
                     type="number"
                     step="0.5"
@@ -594,24 +617,57 @@ export const MemberDetailView: React.FC<Props> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Vòng ngực (cm)</label>
-                  <input
-                    type="number"
-                    step="0.5"
-                    value={metricForm.chestCm}
-                    onChange={(e) => setMetricForm({ ...metricForm, chestCm: e.target.value })}
-                    placeholder="Tùy chọn"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Vòng mông (cm)</label>
+                  <label className="block text-xs text-slate-400 mb-1">Vòng 3 / Mông (cm)</label>
                   <input
                     type="number"
                     step="0.5"
                     value={metricForm.hipCm}
                     onChange={(e) => setMetricForm({ ...metricForm, hipCm: e.target.value })}
-                    placeholder="Tùy chọn"
+                    placeholder="VD: 95"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Vòng vai (cm)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={metricForm.shoulderCm}
+                    onChange={(e) => setMetricForm({ ...metricForm, shoulderCm: e.target.value })}
+                    placeholder="VD: 112"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Bắp tay (cm)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={metricForm.armCm}
+                    onChange={(e) => setMetricForm({ ...metricForm, armCm: e.target.value })}
+                    placeholder="VD: 34"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Vòng đùi (cm)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={metricForm.thighCm}
+                    onChange={(e) => setMetricForm({ ...metricForm, thighCm: e.target.value })}
+                    placeholder="VD: 54"
+                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+                  />
+                </div>
+                <div className="col-span-2">
+                  <label className="block text-xs text-slate-400 mb-1">Bắp chân (cm)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={metricForm.calfCm}
+                    onChange={(e) => setMetricForm({ ...metricForm, calfCm: e.target.value })}
+                    placeholder="VD: 36"
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
                   />
                 </div>

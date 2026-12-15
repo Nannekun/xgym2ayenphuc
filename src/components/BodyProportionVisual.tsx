@@ -1,68 +1,27 @@
 import React, { useState } from 'react';
 import { Scale, Ruler, Activity, Sparkles } from 'lucide-react';
-import type { BodyMetric, Member } from '../types';
+import type { Member } from '../types';
 import { evaluateBmiByGender } from '../utils/nutrition';
 
 interface Props {
   member: Member;
 }
 
-function clamp(v: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, v));
-}
+type ZoneKey = 'shoulder' | 'chest' | 'arm' | 'waist' | 'hip' | 'thigh' | 'calf';
 
-/**
- * Compute normalized visual half-widths (in SVG px) from real body measurements
- */
-function computeBodyShape(metric: BodyMetric, heightCm: number, gender: 'male' | 'female') {
-  const isFemale = gender === 'female';
-  const hM = Math.max(1.3, heightCm / 100);
-  const bmi = metric.weightKg / (hM * hM);
-
-  // Estimate chest & hip if not explicitly provided
-  const estChest =
-    metric.chestCm ||
-    Math.round((isFemale ? 84 : 94) + (metric.muscleMassKg - (isFemale ? 21 : 32)) * 0.8 + (metric.bodyFatPct - (isFemale ? 22 : 18)) * 0.45);
-  const estHip =
-    metric.hipCm ||
-    Math.round((isFemale ? 91 : 93) + (metric.bodyFatPct - (isFemale ? 22 : 18)) * 0.55 + (metric.muscleMassKg - (isFemale ? 21 : 32)) * 0.45);
-
-  const shoulderBase = isFemale ? 30 : 38;
-  const shoulderW = clamp(
-    shoulderBase + (metric.muscleMassKg - (isFemale ? 21 : 33)) * 0.45 + (bmi - 22) * 0.4,
-    24,
-    49
-  );
-  const chestW = clamp((estChest / 100) * (isFemale ? 29 : 33), 22, 46);
-  const waistW = clamp((metric.waistCm / 100) * (isFemale ? 29 : 31), 16, 44);
-  const hipW = clamp((estHip / 100) * (isFemale ? 33.5 : 30.5), 22, 48);
-  const armW = clamp((isFemale ? 7.5 : 9.5) + (metric.muscleMassKg - (isFemale ? 21 : 33)) * 0.14 + (metric.bodyFatPct - 20) * 0.08, 6, 14);
-  const thighW = clamp((isFemale ? 13 : 14) + (estHip - 90) * 0.16 + (bmi - 22) * 0.35, 10, 21);
-
-  return { shoulderW, chestW, waistW, hipW, armW, thighW, estChest, estHip };
-}
-
-function buildTorsoPath(cx: number, s: ReturnType<typeof computeBodyShape>) {
-  // Smooth anatomical torso path from shoulders -> chest -> waist -> hips
-  return [
-    `M ${cx - 8} 42`, // Left neck base
-    `C ${cx - 16} 44, ${cx - s.shoulderW} 46, ${cx - s.shoulderW} 56`, // Left shoulder
-    `C ${cx - s.shoulderW + 1} 68, ${cx - s.chestW} 76, ${cx - s.chestW + 1} 86`, // Left chest
-    `C ${cx - s.chestW + 2} 98, ${cx - s.waistW} 106, ${cx - s.waistW} 116`, // Left waist
-    `C ${cx - s.waistW} 126, ${cx - s.hipW} 136, ${cx - s.hipW} 152`, // Left hip
-    `C ${cx - s.hipW} 162, ${cx - s.thighW * 1.45} 168, ${cx - 2} 168`, // Left pelvis bottom
-    `L ${cx + 2} 168`, // Center crotch
-    `C ${cx + s.thighW * 1.45} 168, ${cx + s.hipW} 162, ${cx + s.hipW} 152`, // Right hip
-    `C ${cx + s.hipW} 136, ${cx + s.waistW} 126, ${cx + s.waistW} 116`, // Right waist
-    `C ${cx + s.waistW} 106, ${cx + s.chestW - 2} 98, ${cx + s.chestW - 1} 86`, // Right chest
-    `C ${cx + s.chestW} 76, ${cx + s.shoulderW - 1} 68, ${cx + s.shoulderW} 56`, // Right shoulder
-    `C ${cx + s.shoulderW} 46, ${cx + 16} 44, ${cx + 8} 42`, // Right neck base
-    'Z',
-  ].join(' ');
+interface ZoneSpec {
+  key: ZoneKey;
+  label: string;
+  shortLabel: string;
+  topPct: number;
+  leftPct: number;
+  value?: number;
+  initialValue?: number;
+  unit: string;
 }
 
 export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
-  const [showCompare, setShowCompare] = useState(true);
+  const [activeZone, setActiveZone] = useState<ZoneKey | null>('waist');
 
   if (!member.metrics || member.metrics.length === 0) {
     return null;
@@ -70,6 +29,7 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
 
   const latest = member.metrics[member.metrics.length - 1];
   const initial = member.metrics.length > 1 ? member.metrics[0] : null;
+  const isFemale = member.gender === 'female';
 
   const bmiEval = evaluateBmiByGender({
     weightKg: latest.weightKg,
@@ -79,211 +39,287 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
     waistCm: latest.waistCm,
   });
 
-  const cx = 110;
-  const cur = computeBodyShape(latest, member.heightCm, member.gender);
-  const initShape = initial ? computeBodyShape(initial, member.heightCm, member.gender) : null;
+  // Gentle realistic horizontal scaling of the 3D body based on BMI (0.90 -> 1.12)
+  const idealMidBmi = isFemale ? 20.5 : 22.0;
+  const scaleX = Math.max(0.9, Math.min(1.12, 1 + (bmiEval.bmi - idealMidBmi) * 0.012));
+
+  const zones: ZoneSpec[] = [
+    {
+      key: 'shoulder',
+      label: 'Vòng vai',
+      shortLabel: 'Vai',
+      topPct: isFemale ? 22 : 20,
+      leftPct: 50,
+      value: latest.shoulderCm,
+      initialValue: initial?.shoulderCm,
+      unit: 'cm',
+    },
+    {
+      key: 'chest',
+      label: 'Vòng 1 (Ngực)',
+      shortLabel: 'V1 Ngực',
+      topPct: isFemale ? 30 : 28,
+      leftPct: 50,
+      value: latest.chestCm,
+      initialValue: initial?.chestCm,
+      unit: 'cm',
+    },
+    {
+      key: 'arm',
+      label: 'Bắp tay',
+      shortLabel: 'Bắp tay',
+      topPct: isFemale ? 36 : 34,
+      leftPct: isFemale ? 29 : 25,
+      value: latest.armCm,
+      initialValue: initial?.armCm,
+      unit: 'cm',
+    },
+    {
+      key: 'waist',
+      label: 'Vòng 2 (Eo)',
+      shortLabel: 'V2 Eo',
+      topPct: isFemale ? 42 : 42,
+      leftPct: 50,
+      value: latest.waistCm,
+      initialValue: initial?.waistCm,
+      unit: 'cm',
+    },
+    {
+      key: 'hip',
+      label: 'Vòng 3 (Mông)',
+      shortLabel: 'V3 Mông',
+      topPct: isFemale ? 51 : 51,
+      leftPct: 50,
+      value: latest.hipCm,
+      initialValue: initial?.hipCm,
+      unit: 'cm',
+    },
+    {
+      key: 'thigh',
+      label: 'Vòng đùi',
+      shortLabel: 'Đùi',
+      topPct: isFemale ? 62 : 61,
+      leftPct: isFemale ? 41 : 40,
+      value: latest.thighCm,
+      initialValue: initial?.thighCm,
+      unit: 'cm',
+    },
+    {
+      key: 'calf',
+      label: 'Bắp chân',
+      shortLabel: 'Bắp chân',
+      topPct: isFemale ? 79 : 79,
+      leftPct: isFemale ? 59 : 60,
+      value: latest.calfCm,
+      initialValue: initial?.calfCm,
+      unit: 'cm',
+    },
+  ];
 
   const weightDiff = initial ? Math.round((latest.weightKg - initial.weightKg) * 10) / 10 : null;
   const waistDiff = initial ? Math.round((latest.waistCm - initial.waistCm) * 10) / 10 : null;
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-      {/* LEFT: Parametric Body Silhouette SVG */}
+    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* LEFT: High-Definition 3D Body Scan Studio Display */}
       <div className="lg:col-span-5 flex flex-col items-center">
-        <div className="w-full flex items-center justify-between mb-2">
+        <div className="w-full flex items-center justify-between mb-2.5">
           <div className="text-xs font-semibold text-white flex items-center gap-1.5">
-            <Ruler className="w-3.5 h-3.5 text-red-400" />
-            Mô phỏng tỷ lệ cơ thể ({member.gender === 'female' ? 'Nữ' : 'Nam'})
+            <Ruler className="w-3.5 h-3.5 text-red-500" />
+            Mô phỏng 3D cơ thể ({isFemale ? 'Nữ' : 'Nam'} · {member.heightCm} cm)
           </div>
-          {initial && (
-            <button
-              type="button"
-              onClick={() => setShowCompare((v) => !v)}
-              className={`text-[11px] px-2.5 py-1 rounded-lg border transition cursor-pointer ${
-                showCompare
-                  ? 'bg-red-600/20 border-red-500/40 text-red-200'
-                  : 'bg-slate-950 border-slate-800 text-slate-400'
-              }`}
-            >
-              {showCompare ? 'Đang so sánh đầu vào' : 'So sánh đầu vào'}
-            </button>
-          )}
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-red-600/15 text-red-300 border border-red-600/35">
+            3D BODY SCAN
+          </span>
         </div>
 
-        <div className="w-full bg-slate-950/90 border border-slate-800/90 rounded-2xl p-3 flex items-center justify-center relative overflow-hidden">
-          <svg viewBox="0 0 220 275" className="w-full max-w-[235px] h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
-            {/* Subtle measurement grid */}
-            <line x1="18" y1="78" x2="202" y2="78" stroke="#27272a" strokeDasharray="2 3" />
-            <line x1="18" y1="116" x2="202" y2="116" stroke="#dc2626" strokeOpacity="0.35" strokeDasharray="3 3" />
-            <line x1="18" y1="152" x2="202" y2="152" stroke="#27272a" strokeDasharray="2 3" />
+        <div className="w-full bg-[#070709] border border-zinc-800 rounded-2xl p-3 relative overflow-hidden flex items-center justify-center min-h-[380px]">
+          {/* Subtle studio grid backdrop */}
+          <div
+            className="absolute inset-0 opacity-20 pointer-events-none"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, #27272a 1px, transparent 1px), linear-gradient(to bottom, #27272a 1px, transparent 1px)',
+              backgroundSize: '28px 28px',
+            }}
+          />
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-red-950/35 to-transparent pointer-events-none" />
 
-            {/* Ghost Initial Silhouette (for visual progress comparison) */}
-            {showCompare && initShape && (
-              <path
-                d={buildTorsoPath(cx, initShape)}
-                fill="none"
-                stroke="#71717a"
-                strokeWidth="1.4"
-                strokeDasharray="4 3"
-                opacity="0.7"
-              />
-            )}
-
-            {/* Head & Neck */}
-            <circle cx={cx} cy="22" r="14" fill="#18181b" stroke="#52525b" strokeWidth="1.5" />
-            <rect x={cx - 6} y="35" width="12" height="9" rx="3" fill="#18181b" />
-
-            {/* Left & Right Arms */}
-            <path
-              d={`M ${cx - cur.shoulderW} 56 L ${cx - cur.shoulderW - cur.armW * 0.9} 122 C ${cx - cur.shoulderW - cur.armW * 0.9} 130, ${cx - cur.shoulderW + 2} 130, ${cx - cur.shoulderW + 3} 120 L ${cx - cur.chestW + 1} 76 Z`}
-              fill="#18181b"
-              stroke="#52525b"
-              strokeWidth="1.3"
-            />
-            <path
-              d={`M ${cx + cur.shoulderW} 56 L ${cx + cur.shoulderW + cur.armW * 0.9} 122 C ${cx + cur.shoulderW + cur.armW * 0.9} 130, ${cx + cur.shoulderW - 2} 130, ${cx + cur.shoulderW - 3} 120 L ${cx + cur.chestW - 1} 76 Z`}
-              fill="#18181b"
-              stroke="#52525b"
-              strokeWidth="1.3"
+          {/* 3D Human Render Container */}
+          <div className="relative w-full max-w-[270px] aspect-[3/4.4] flex items-center justify-center">
+            <img
+              src={isFemale ? './body-3d-female.jpg' : './body-3d-male.jpg'}
+              alt={`Mô phỏng 3D cơ thể ${isFemale ? 'Nữ' : 'Nam'}`}
+              className="w-full h-full object-contain select-none transition-transform duration-500 rounded-xl mix-blend-lighten"
+              style={{ transform: `scaleX(${scaleX})` }}
             />
 
-            {/* Left & Right Legs */}
-            <path
-              d={`M ${cx - cur.hipW + 3} 156 L ${cx - cur.thighW * 1.15} 252 C ${cx - cur.thighW * 1.15} 260, ${cx - 5} 260, ${cx - 5} 252 L ${cx - 3} 166 Z`}
-              fill="#18181b"
-              stroke="#52525b"
-              strokeWidth="1.3"
-            />
-            <path
-              d={`M ${cx + cur.hipW - 3} 156 L ${cx + cur.thighW * 1.15} 252 C ${cx + cur.thighW * 1.15} 260, ${cx + 5} 260, ${cx + 5} 252 L ${cx + 3} 166 Z`}
-              fill="#18181b"
-              stroke="#52525b"
-              strokeWidth="1.3"
-            />
-
-            {/* Main Sculpted Torso */}
-            <path
-              d={buildTorsoPath(cx, cur)}
-              fill="url(#bodyFill)"
-              stroke="#ef4444"
-              strokeWidth="1.8"
-            />
-
-            <defs>
-              <linearGradient id="bodyFill" x1="110" y1="42" x2="110" y2="170" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="#991b1b" stopOpacity="0.45" />
-                <stop offset="55%" stopColor="#dc2626" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#7f1d1d" stopOpacity="0.42" />
-              </linearGradient>
-            </defs>
-
-            {/* Callout Badges directly on silhouette */}
-            {/* Height callout (left vertical) */}
-            <line x1="16" y1="12" x2="16" y2="256" stroke="#3f3f46" strokeWidth="1" />
-            <text x="12" y="138" fill="#a1a1aa" fontSize="9" textAnchor="middle" transform="rotate(-90 12 138)">
-              {member.heightCm} cm
-            </text>
-
-            {/* Chest / Muscle callout (top right) */}
-            <text x="214" y="75" fill="#d4d4d8" fontSize="9.5" textAnchor="end" fontWeight="600">
-              {latest.chestCm ? `Ngực ${latest.chestCm}cm` : `Cơ ${latest.muscleMassKg}kg`}
-            </text>
-
-            {/* Waist callout (middle right, crimson highlight) */}
-            <circle cx={cx + cur.waistW} cy="116" r="3" fill="#ef4444" />
-            <text x="214" y="113" fill="#fca5a5" fontSize="10" textAnchor="end" fontWeight="700">
-              Eo {latest.waistCm}cm
-            </text>
-
-            {/* Hip / Body Fat callout (bottom right) */}
-            <circle cx={cx + cur.hipW} cy="152" r="2.5" fill="#f87171" />
-            <text x="214" y="150" fill="#d4d4d8" fontSize="9.5" textAnchor="end" fontWeight="600">
-              {latest.hipCm ? `Mông ${latest.hipCm}cm` : `Mỡ ${latest.bodyFatPct}%`}
-            </text>
-          </svg>
+            {/* Interactive 3D Measurement Pins overlaid on the figure */}
+            {zones.map((z) => {
+              const isSelected = activeZone === z.key;
+              const hasVal = z.value !== undefined && z.value > 0;
+              return (
+                <button
+                  key={z.key}
+                  type="button"
+                  onClick={() => setActiveZone(z.key)}
+                  onMouseEnter={() => setActiveZone(z.key)}
+                  style={{ top: `${z.topPct}%`, left: `${z.leftPct}%` }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer z-10"
+                  title={`${z.label}: ${hasVal ? `${z.value} cm` : 'Chưa đo'}`}
+                >
+                  {/* Glowing measurement dot */}
+                  <span
+                    className={`block rounded-full transition-all ${
+                      isSelected
+                        ? 'w-3.5 h-3.5 bg-red-500 ring-4 ring-red-500/40 shadow-[0_0_12px_#ef4444]'
+                        : hasVal
+                        ? 'w-2.5 h-2.5 bg-red-400/90 ring-2 ring-black/80 hover:scale-125'
+                        : 'w-2 h-2 bg-zinc-500/80 ring-2 ring-black/70 hover:bg-red-400'
+                    }`}
+                  />
+                  {/* Floating badge when selected or for key 3-round measurements */}
+                  {(isSelected || (hasVal && (z.key === 'chest' || z.key === 'waist' || z.key === 'hip'))) && (
+                    <span
+                      className={`absolute left-4 top-1/2 -translate-y-1/2 whitespace-nowrap px-2 py-0.5 rounded-md text-[10px] font-semibold border backdrop-blur-md transition ${
+                        isSelected
+                          ? 'bg-red-600/95 text-white border-red-400 shadow-lg z-20'
+                          : 'bg-black/80 text-zinc-200 border-zinc-700/80'
+                      }`}
+                    >
+                      {z.shortLabel}: {hasVal ? `${z.value}cm` : '—'}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {initial && showCompare && (
-          <div className="mt-2 flex items-center gap-3 text-[11px] text-slate-400">
-            <span className="inline-flex items-center gap-1">
-              <span className="w-3 h-0.5 bg-red-500 inline-block" /> Hiện tại ({latest.date})
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span className="w-3 h-0.5 border-t border-dashed border-zinc-400 inline-block" /> Đầu vào ({initial.date})
-            </span>
-          </div>
-        )}
+        <p className="mt-2 text-[11px] text-slate-400 text-center">
+          Chạm vào từng điểm đỏ trên mô hình 3D hoặc bảng số đo bên cạnh để xem chi tiết
+        </p>
       </div>
 
-      {/* RIGHT: Separate Automatic Gender-Specific BMI & Composition Analysis */}
-      <div className="lg:col-span-7 space-y-4">
-        <div className="flex items-start justify-between gap-3 flex-wrap">
-          <div>
-            <div className="text-xs text-slate-400 flex items-center gap-1.5">
-              <Scale className="w-3.5 h-3.5 text-red-400" />
-              Đánh giá BMI tự động riêng cho {member.gender === 'female' ? '👩 Nữ' : '👨 Nam'}
+      {/* RIGHT: Gender-Specific Automatic BMI + Complete Body Circumference Table */}
+      <div className="lg:col-span-7 space-y-5">
+        {/* Automatic BMI Panel */}
+        <div className="space-y-3.5">
+          <div className="flex items-start justify-between gap-3 flex-wrap">
+            <div>
+              <div className="text-xs text-slate-400 flex items-center gap-1.5">
+                <Scale className="w-3.5 h-3.5 text-red-400" />
+                Đánh giá BMI tự động riêng cho {isFemale ? '👩 Nữ' : '👨 Nam'}
+              </div>
+              <div className="flex items-baseline gap-2.5 mt-1">
+                <span className="text-3xl font-extrabold text-white">{bmiEval.bmi}</span>
+                <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${bmiEval.badgeCls}`}>
+                  {bmiEval.label}
+                </span>
+              </div>
             </div>
-            <div className="flex items-baseline gap-2.5 mt-1">
-              <span className="text-3xl font-extrabold text-white">{bmiEval.bmi}</span>
-              <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${bmiEval.badgeCls}`}>
-                {bmiEval.label}
-              </span>
+
+            <div className="text-right text-xs">
+              <div className="text-slate-400">{bmiEval.idealRangeLabel}</div>
+              <div className="text-slate-200 font-medium mt-0.5">
+                Cân chuẩn: <strong className="text-emerald-400">{bmiEval.idealWeightMin} – {bmiEval.idealWeightMax} kg</strong>
+              </div>
             </div>
           </div>
 
-          <div className="text-right text-xs">
-            <div className="text-slate-400">{bmiEval.idealRangeLabel}</div>
-            <div className="text-slate-200 font-medium mt-0.5">
-              Cân chuẩn: <strong className="text-emerald-400">{bmiEval.idealWeightMin} – {bmiEval.idealWeightMax} kg</strong>
+          {/* BMI Scale Bar */}
+          <div className="space-y-1.5">
+            <div className="relative h-2.5 rounded-full overflow-hidden bg-gradient-to-r from-sky-500 via-emerald-500 via-50% via-amber-400 to-rose-600">
+              <div
+                className="absolute top-0 bottom-0 w-1.5 bg-white shadow-[0_0_8px_#fff] rounded-full transition-all duration-500"
+                style={{ left: `calc(${bmiEval.progressPct}% - 3px)` }}
+              />
+            </div>
+            <div className="flex justify-between text-[10px] text-slate-500 font-mono">
+              <span>15 (Gầy)</span>
+              <span>{isFemale ? '18.0 – 22.4 (Chuẩn Nữ)' : '18.5 – 23.4 (Chuẩn Nam)'}</span>
+              <span>25</span>
+              <span>30+</span>
             </div>
           </div>
         </div>
 
-        {/* Visual BMI Gauge Bar */}
-        <div className="space-y-1.5">
-          <div className="relative h-3 rounded-full overflow-hidden bg-gradient-to-r from-sky-500 via-emerald-500 via-50% via-amber-400 to-rose-600">
-            <div
-              className="absolute top-0 bottom-0 w-1.5 bg-white shadow-[0_0_8px_#fff] rounded-full transition-all duration-500"
-              style={{ left: `calc(${bmiEval.progressPct}% - 3px)` }}
-            />
+        {/* Detailed 7-Zone Body Measurements Grid (Vòng 1, 2, 3, Vai, Bắp tay, Đùi, Bắp chân) */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-white">
+              Bảng số đo chi tiết 3 vòng &amp; Tay – Đùi – Chân
+            </span>
+            <span className="text-[11px] text-slate-400">
+              Cập nhật: {latest.date}
+            </span>
           </div>
-          <div className="flex justify-between text-[10px] text-slate-500 font-mono">
-            <span>15 (Gầy)</span>
-            <span>{member.gender === 'female' ? '18.0 – 22.4 (Chuẩn Nữ)' : '18.5 – 23.4 (Chuẩn Nam)'}</span>
-            <span>25</span>
-            <span>30+ (Cao)</span>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {zones.map((z) => {
+              const isSelected = activeZone === z.key;
+              const diff =
+                z.value !== undefined && z.initialValue !== undefined
+                  ? Math.round((z.value - z.initialValue) * 10) / 10
+                  : null;
+              return (
+                <button
+                  key={z.key}
+                  type="button"
+                  onClick={() => setActiveZone(z.key)}
+                  className={`text-left p-2.5 rounded-xl border transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-red-950/40 border-red-500/70'
+                      : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+                  }`}
+                >
+                  <div className="text-[11px] text-slate-400">{z.label}</div>
+                  <div className="text-base font-bold text-white mt-0.5">
+                    {z.value !== undefined ? `${z.value} cm` : '—'}
+                  </div>
+                  <div className="text-[10px] mt-0.5 text-slate-400">
+                    {diff !== null ? (
+                      <span className={diff === 0 ? 'text-slate-500' : z.key === 'waist' ? (diff < 0 ? 'text-emerald-400' : 'text-amber-300') : (diff > 0 ? 'text-emerald-400' : 'text-sky-300')}>
+                        {diff > 0 ? `+${diff}` : diff} cm vs đầu vào
+                      </span>
+                    ) : (
+                      <span>{z.value !== undefined ? 'Lần đo đầu' : 'Chưa nhập'}</span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+
+            {/* Extra WHtR / Weight Diff tile to fill 8-slot grid evenly */}
+            <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+              <div className="text-[11px] text-slate-400 flex items-center gap-1">
+                <Activity className="w-3 h-3 text-red-400" />
+                Eo / Cao (WHtR)
+              </div>
+              <div className="text-base font-bold text-white mt-0.5">{bmiEval.whtr ?? '—'}</div>
+              <div className="text-[10px] text-slate-400 mt-0.5">{bmiEval.whtrLabel}</div>
+            </div>
           </div>
         </div>
 
-        {/* Sub-metrics Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+        {/* Compact Body Fat + Progress Summary */}
+        <div className="grid grid-cols-2 gap-2.5 text-xs">
           <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
-            <div className="text-slate-400 text-[11px]">Phân loại % Mỡ</div>
-            <div className="text-white font-semibold mt-0.5">{latest.bodyFatPct}%</div>
-            <div className="text-[11px] text-slate-400 mt-0.5">{bmiEval.bodyFatLabel}</div>
-          </div>
-
-          <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
-            <div className="text-slate-400 text-[11px]">Tỷ lệ Eo / Chiều cao</div>
-            <div className="text-white font-semibold mt-0.5">{bmiEval.whtr ?? '—'}</div>
-            <div className="text-[11px] text-slate-400 mt-0.5">{bmiEval.whtrLabel}</div>
-          </div>
-
-          <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 col-span-2 sm:col-span-1">
-            <div className="text-slate-400 text-[11px] flex items-center gap-1">
-              <Activity className="w-3 h-3 text-red-400" />
-              Thay đổi từ đầu vào
+            <div className="text-slate-400 text-[11px]">Phân loại % Mỡ ({isFemale ? 'Nữ' : 'Nam'})</div>
+            <div className="text-white font-semibold mt-0.5">
+              {latest.bodyFatPct}% · <span className="text-slate-300 font-normal">{bmiEval.bodyFatLabel}</span>
             </div>
+          </div>
+          <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+            <div className="text-slate-400 text-[11px]">Tiến độ Cân nặng &amp; Eo</div>
             <div className="text-white font-semibold mt-0.5">
               {weightDiff !== null ? `${weightDiff > 0 ? '+' : ''}${weightDiff} kg` : 'Lần đo đầu'}
-            </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">
-              {waistDiff !== null ? `Eo: ${waistDiff > 0 ? '+' : ''}${waistDiff} cm` : 'Chưa có kỳ trước'}
+              {waistDiff !== null ? ` · Eo ${waistDiff > 0 ? '+' : ''}${waistDiff} cm` : ''}
             </div>
           </div>
         </div>
 
-        {/* Smart Gender-Specific Advice */}
+        {/* Gender-Specific Coaching Advice */}
         <div className="bg-red-950/25 border border-red-800/35 rounded-xl p-3 text-xs text-slate-200 flex items-start gap-2 leading-relaxed">
           <Sparkles className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
           <span>{bmiEval.advice}</span>

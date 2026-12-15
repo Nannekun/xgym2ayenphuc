@@ -17,9 +17,13 @@ export interface BodyMetric {
   weightKg: number;
   bodyFatPct: number;
   muscleMassKg: number;
-  waistCm: number;
-  chestCm?: number;
-  hipCm?: number;
+  waistCm: number; // Vòng 2 (Eo)
+  chestCm?: number; // Vòng 1 (Ngực)
+  hipCm?: number; // Vòng 3 (Mông)
+  shoulderCm?: number; // Vòng vai
+  armCm?: number; // Bắp tay
+  thighCm?: number; // Vòng đùi
+  calfCm?: number; // Bắp chân
   note?: string;
 }
 
