@@ -58,10 +58,10 @@ export function createClientSeed(): AppState {
         lastCheckOut: daysAgoIso(2, 19, 10),
         totalSessionsThisMonth: 14,
         metrics: [
-          { id: 'm1-1', date: daysAgoDate(42), weightKg: 82.4, bodyFatPct: 24.8, muscleMassKg: 35.1, waistCm: 94, chestCm: 101, hipCm: 100, shoulderCm: 118, armCm: 35, thighCm: 58, calfCm: 38, note: 'Đo InBody đầu vào' },
-          { id: 'm1-2', date: daysAgoDate(28), weightKg: 80.6, bodyFatPct: 23.2, muscleMassKg: 35.3, waistCm: 91, chestCm: 101, hipCm: 99, shoulderCm: 118, armCm: 35.2, thighCm: 57.5, calfCm: 38, note: 'Tuân thủ ăn uống tốt' },
-          { id: 'm1-3', date: daysAgoDate(14), weightKg: 79.1, bodyFatPct: 21.9, muscleMassKg: 35.5, waistCm: 89, chestCm: 102, hipCm: 98, shoulderCm: 119, armCm: 35.5, thighCm: 57, calfCm: 38, note: 'Tăng cường đi bộ dốc sau tập' },
-          { id: 'm1-4', date: daysAgoDate(2), weightKg: 77.8, bodyFatPct: 20.6, muscleMassKg: 35.7, waistCm: 87, chestCm: 102, hipCm: 97, shoulderCm: 119.5, armCm: 36, thighCm: 57, calfCm: 38.5, note: 'Tiến độ vượt mục tiêu tuần' },
+          { id: 'm1-1', date: daysAgoDate(42), weightKg: 82.4, bodyFatPct: 24.8, muscleMassKg: 35.1, waistCm: 92, lowerBellyCm: 97, chestCm: 101, hipCm: 100, shoulderCm: 118, armLeftCm: 34.5, armRightCm: 35.2, thighLeftCm: 57.5, thighRightCm: 58, calfLeftCm: 37.8, calfRightCm: 38, note: 'Đo InBody đầu vào' },
+          { id: 'm1-2', date: daysAgoDate(28), weightKg: 80.6, bodyFatPct: 23.2, muscleMassKg: 35.3, waistCm: 89.5, lowerBellyCm: 94.5, chestCm: 101, hipCm: 99, shoulderCm: 118, armLeftCm: 34.8, armRightCm: 35.4, thighLeftCm: 57, thighRightCm: 57.5, calfLeftCm: 38, calfRightCm: 38, note: 'Tuân thủ ăn uống tốt' },
+          { id: 'm1-3', date: daysAgoDate(14), weightKg: 79.1, bodyFatPct: 21.9, muscleMassKg: 35.5, waistCm: 88, lowerBellyCm: 92.5, chestCm: 102, hipCm: 98, shoulderCm: 119, armLeftCm: 35.2, armRightCm: 35.6, thighLeftCm: 56.8, thighRightCm: 57.2, calfLeftCm: 38, calfRightCm: 38.2, note: 'Tăng cường đi bộ dốc sau tập' },
+          { id: 'm1-4', date: daysAgoDate(2), weightKg: 77.8, bodyFatPct: 20.6, muscleMassKg: 35.7, waistCm: 86, lowerBellyCm: 90, chestCm: 102, hipCm: 97, shoulderCm: 119.5, armLeftCm: 35.8, armRightCm: 36, thighLeftCm: 57, thighRightCm: 57.2, calfLeftCm: 38.4, calfRightCm: 38.5, note: 'Tiến độ vượt mục tiêu tuần' },
         ],
         workoutPlan: [
           {
@@ -132,9 +132,9 @@ export function createClientSeed(): AppState {
         lastCheckOut: daysAgoIso(1, 18, 45),
         totalSessionsThisMonth: 16,
         metrics: [
-          { id: 'm2-1', date: daysAgoDate(45), weightKg: 48.2, bodyFatPct: 22.0, muscleMassKg: 20.1, waistCm: 63, chestCm: 83, hipCm: 90, shoulderCm: 94, armCm: 24.5, thighCm: 49, calfCm: 32, note: 'Người gầy, cần tăng đạm' },
-          { id: 'm2-2', date: daysAgoDate(20), weightKg: 49.0, bodyFatPct: 21.8, muscleMassKg: 20.6, waistCm: 63, chestCm: 84, hipCm: 92, shoulderCm: 95, armCm: 25, thighCm: 50, calfCm: 32.5, note: 'Mức tạ Hip Thrust tăng tốt' },
-          { id: 'm2-3', date: daysAgoDate(3), weightKg: 49.8, bodyFatPct: 21.5, muscleMassKg: 21.2, waistCm: 63.5, chestCm: 85, hipCm: 94.5, shoulderCm: 96, armCm: 25.5, thighCm: 51, calfCm: 33, note: 'Tăng 1.1kg cơ nạc, vòng 3 tăng +4.5cm' },
+          { id: 'm2-1', date: daysAgoDate(45), weightKg: 48.2, bodyFatPct: 22.0, muscleMassKg: 20.1, waistCm: 63, lowerBellyCm: 72, chestCm: 83, hipCm: 90, shoulderCm: 94, armLeftCm: 24.2, armRightCm: 24.5, thighLeftCm: 48.5, thighRightCm: 49, calfLeftCm: 32, calfRightCm: 32, note: 'Người gầy, cần tăng đạm' },
+          { id: 'm2-2', date: daysAgoDate(20), weightKg: 49.0, bodyFatPct: 21.8, muscleMassKg: 20.6, waistCm: 63, lowerBellyCm: 71.5, chestCm: 84, hipCm: 92, shoulderCm: 95, armLeftCm: 24.8, armRightCm: 25, thighLeftCm: 49.5, thighRightCm: 50, calfLeftCm: 32.5, calfRightCm: 32.5, note: 'Mức tạ Hip Thrust tăng tốt' },
+          { id: 'm2-3', date: daysAgoDate(3), weightKg: 49.8, bodyFatPct: 21.5, muscleMassKg: 21.2, waistCm: 63.5, lowerBellyCm: 71, chestCm: 85, hipCm: 94.5, shoulderCm: 96, armLeftCm: 25.3, armRightCm: 25.5, thighLeftCm: 50.8, thighRightCm: 51, calfLeftCm: 33, calfRightCm: 33, note: 'Tăng 1.1kg cơ nạc, vòng 3 tăng +4.5cm' },
         ],
         workoutPlan: [
           {

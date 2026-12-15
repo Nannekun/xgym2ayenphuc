@@ -237,20 +237,7 @@ export const api = {
 
   async addMetric(
     id: string,
-    payload: {
-      date: string;
-      weightKg: number;
-      bodyFatPct: number;
-      muscleMassKg: number;
-      waistCm: number;
-      chestCm?: number;
-      hipCm?: number;
-      shoulderCm?: number;
-      armCm?: number;
-      thighCm?: number;
-      calfCm?: number;
-      note?: string;
-    }
+    payload: Omit<import('../types').BodyMetric, 'id'>
   ): Promise<Member> {
     const db = await readState();
     const member = db.members.find((m) => m.id === id);

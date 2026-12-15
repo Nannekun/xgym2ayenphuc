@@ -7,7 +7,18 @@ interface Props {
   member: Member;
 }
 
-type ZoneKey = 'shoulder' | 'chest' | 'arm' | 'waist' | 'hip' | 'thigh' | 'calf';
+type ZoneKey =
+  | 'shoulder'
+  | 'chest'
+  | 'waist'
+  | 'lowerBelly'
+  | 'hip'
+  | 'armRight'
+  | 'armLeft'
+  | 'thighRight'
+  | 'thighLeft'
+  | 'calfRight'
+  | 'calfLeft';
 
 interface ZoneSpec {
   key: ZoneKey;
@@ -15,9 +26,9 @@ interface ZoneSpec {
   shortLabel: string;
   topPct: number;
   leftPct: number;
+  labelSide?: 'left' | 'right';
   value?: number;
   initialValue?: number;
-  unit: string;
 }
 
 export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
@@ -39,85 +50,186 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
     waistCm: latest.waistCm,
   });
 
-  // Gentle realistic horizontal scaling of the 3D body based on BMI (0.90 -> 1.12)
+  // Gentle realistic horizontal scaling of the 3D body based on BMI
   const idealMidBmi = isFemale ? 20.5 : 22.0;
   const scaleX = Math.max(0.9, Math.min(1.12, 1 + (bmiEval.bmi - idealMidBmi) * 0.012));
 
-  const zones: ZoneSpec[] = [
+  // Resolve Left/Right with legacy fallback
+  const armL = latest.armLeftCm ?? latest.armCm;
+  const armR = latest.armRightCm ?? latest.armCm;
+  const thighL = latest.thighLeftCm ?? latest.thighCm;
+  const thighR = latest.thighRightCm ?? latest.thighCm;
+  const calfL = latest.calfLeftCm ?? latest.calfCm;
+  const calfR = latest.calfRightCm ?? latest.calfCm;
+
+  const initArmL = initial?.armLeftCm ?? initial?.armCm;
+  const initArmR = initial?.armRightCm ?? initial?.armCm;
+  const initThighL = initial?.thighLeftCm ?? initial?.thighCm;
+  const initThighR = initial?.thighRightCm ?? initial?.thighCm;
+  const initCalfL = initial?.calfLeftCm ?? initial?.calfCm;
+  const initCalfR = initial?.calfRightCm ?? initial?.calfCm;
+
+  // Front-facing person: viewer's left = person's RIGHT side; viewer's right = person's LEFT side
+  const pins: ZoneSpec[] = [
     {
       key: 'shoulder',
       label: 'Vòng vai',
       shortLabel: 'Vai',
-      topPct: isFemale ? 22 : 20,
+      topPct: isFemale ? 21 : 20,
       leftPct: 50,
+      labelSide: 'right',
       value: latest.shoulderCm,
       initialValue: initial?.shoulderCm,
-      unit: 'cm',
     },
     {
       key: 'chest',
       label: 'Vòng 1 (Ngực)',
       shortLabel: 'V1 Ngực',
-      topPct: isFemale ? 30 : 28,
+      topPct: isFemale ? 29 : 27,
       leftPct: 50,
+      labelSide: 'right',
       value: latest.chestCm,
       initialValue: initial?.chestCm,
-      unit: 'cm',
     },
     {
-      key: 'arm',
-      label: 'Bắp tay',
-      shortLabel: 'Bắp tay',
-      topPct: isFemale ? 36 : 34,
-      leftPct: isFemale ? 29 : 25,
-      value: latest.armCm,
-      initialValue: initial?.armCm,
-      unit: 'cm',
+      key: 'armRight',
+      label: 'Bắp tay phải',
+      shortLabel: 'Tay P',
+      topPct: isFemale ? 35 : 34,
+      leftPct: isFemale ? 29 : 24,
+      labelSide: 'left',
+      value: armR,
+      initialValue: initArmR,
+    },
+    {
+      key: 'armLeft',
+      label: 'Bắp tay trái',
+      shortLabel: 'Tay T',
+      topPct: isFemale ? 35 : 34,
+      leftPct: isFemale ? 71 : 76,
+      labelSide: 'right',
+      value: armL,
+      initialValue: initArmL,
     },
     {
       key: 'waist',
-      label: 'Vòng 2 (Eo)',
-      shortLabel: 'V2 Eo',
-      topPct: isFemale ? 42 : 42,
+      label: 'Vòng 2 — Eo',
+      shortLabel: 'Eo',
+      topPct: 40,
       leftPct: 50,
+      labelSide: 'right',
       value: latest.waistCm,
       initialValue: initial?.waistCm,
-      unit: 'cm',
+    },
+    {
+      key: 'lowerBelly',
+      label: 'Vòng 2 — Bụng dưới',
+      shortLabel: 'Bụng dưới',
+      topPct: 46,
+      leftPct: 50,
+      labelSide: 'left',
+      value: latest.lowerBellyCm,
+      initialValue: initial?.lowerBellyCm,
     },
     {
       key: 'hip',
       label: 'Vòng 3 (Mông)',
       shortLabel: 'V3 Mông',
-      topPct: isFemale ? 51 : 51,
+      topPct: 52,
       leftPct: 50,
+      labelSide: 'right',
       value: latest.hipCm,
       initialValue: initial?.hipCm,
-      unit: 'cm',
     },
     {
-      key: 'thigh',
-      label: 'Vòng đùi',
-      shortLabel: 'Đùi',
-      topPct: isFemale ? 62 : 61,
+      key: 'thighRight',
+      label: 'Đùi phải',
+      shortLabel: 'Đùi P',
+      topPct: 62,
       leftPct: isFemale ? 41 : 40,
-      value: latest.thighCm,
-      initialValue: initial?.thighCm,
-      unit: 'cm',
+      labelSide: 'left',
+      value: thighR,
+      initialValue: initThighR,
     },
     {
-      key: 'calf',
-      label: 'Bắp chân',
-      shortLabel: 'Bắp chân',
-      topPct: isFemale ? 79 : 79,
+      key: 'thighLeft',
+      label: 'Đùi trái',
+      shortLabel: 'Đùi T',
+      topPct: 62,
       leftPct: isFemale ? 59 : 60,
-      value: latest.calfCm,
-      initialValue: initial?.calfCm,
-      unit: 'cm',
+      labelSide: 'right',
+      value: thighL,
+      initialValue: initThighL,
+    },
+    {
+      key: 'calfRight',
+      label: 'Bắp chân phải',
+      shortLabel: 'Chân P',
+      topPct: 79,
+      leftPct: isFemale ? 42 : 41,
+      labelSide: 'left',
+      value: calfR,
+      initialValue: initCalfR,
+    },
+    {
+      key: 'calfLeft',
+      label: 'Bắp chân trái',
+      shortLabel: 'Chân T',
+      topPct: 79,
+      leftPct: isFemale ? 58 : 59,
+      labelSide: 'right',
+      value: calfL,
+      initialValue: initCalfL,
     },
   ];
 
-  const weightDiff = initial ? Math.round((latest.weightKg - initial.weightKg) * 10) / 10 : null;
-  const waistDiff = initial ? Math.round((latest.waistCm - initial.waistCm) * 10) / 10 : null;
+  const torsoZones = pins.filter((p) =>
+    ['chest', 'waist', 'lowerBelly', 'hip', 'shoulder'].includes(p.key)
+  );
+
+  const limbPairs: {
+    title: string;
+    leftKey: ZoneKey;
+    rightKey: ZoneKey;
+    leftVal?: number;
+    rightVal?: number;
+    initLeft?: number;
+    initRight?: number;
+  }[] = [
+    {
+      title: 'Bắp tay',
+      leftKey: 'armLeft',
+      rightKey: 'armRight',
+      leftVal: armL,
+      rightVal: armR,
+      initLeft: initArmL,
+      initRight: initArmR,
+    },
+    {
+      title: 'Vòng đùi',
+      leftKey: 'thighLeft',
+      rightKey: 'thighRight',
+      leftVal: thighL,
+      rightVal: thighR,
+      initLeft: initThighL,
+      initRight: initThighR,
+    },
+    {
+      title: 'Bắp chân',
+      leftKey: 'calfLeft',
+      rightKey: 'calfRight',
+      leftVal: calfL,
+      rightVal: calfR,
+      initLeft: initCalfL,
+      initRight: initCalfR,
+    },
+  ];
+
+  const formatDiff = (cur?: number, init?: number) => {
+    if (cur === undefined || init === undefined) return null;
+    const d = Math.round((cur - init) * 10) / 10;
+    return d;
+  };
 
   return (
     <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -126,15 +238,14 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
         <div className="w-full flex items-center justify-between mb-2.5">
           <div className="text-xs font-semibold text-white flex items-center gap-1.5">
             <Ruler className="w-3.5 h-3.5 text-red-500" />
-            Mô phỏng 3D cơ thể ({isFemale ? 'Nữ' : 'Nam'} · {member.heightCm} cm)
+            Mô phỏng 3D ({isFemale ? 'Nữ' : 'Nam'} · {member.heightCm} cm)
           </div>
           <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-red-600/15 text-red-300 border border-red-600/35">
             3D BODY SCAN
           </span>
         </div>
 
-        <div className="w-full bg-[#070709] border border-zinc-800 rounded-2xl p-3 relative overflow-hidden flex items-center justify-center min-h-[380px]">
-          {/* Subtle studio grid backdrop */}
+        <div className="w-full bg-[#070709] border border-zinc-800 rounded-2xl p-3 relative overflow-hidden flex items-center justify-center min-h-[400px]">
           <div
             className="absolute inset-0 opacity-20 pointer-events-none"
             style={{
@@ -145,7 +256,10 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
           />
           <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-red-950/35 to-transparent pointer-events-none" />
 
-          {/* 3D Human Render Container */}
+          {/* Left/Right orientation guide */}
+          <span className="absolute top-2.5 left-3 text-[10px] font-mono text-zinc-500 uppercase">Phải (R)</span>
+          <span className="absolute top-2.5 right-3 text-[10px] font-mono text-zinc-500 uppercase">Trái (L)</span>
+
           <div className="relative w-full max-w-[270px] aspect-[3/4.4] flex items-center justify-center">
             <img
               src={isFemale ? './body-3d-female.jpg' : './body-3d-male.jpg'}
@@ -154,10 +268,14 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
               style={{ transform: `scaleX(${scaleX})` }}
             />
 
-            {/* Interactive 3D Measurement Pins overlaid on the figure */}
-            {zones.map((z) => {
+            {/* 11 Interactive Measurement Pins */}
+            {pins.map((z) => {
               const isSelected = activeZone === z.key;
               const hasVal = z.value !== undefined && z.value > 0;
+              const showDefaultLabel =
+                isSelected ||
+                (hasVal && (z.key === 'chest' || z.key === 'waist' || z.key === 'lowerBelly' || z.key === 'hip'));
+
               return (
                 <button
                   key={z.key}
@@ -165,10 +283,9 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
                   onClick={() => setActiveZone(z.key)}
                   onMouseEnter={() => setActiveZone(z.key)}
                   style={{ top: `${z.topPct}%`, left: `${z.leftPct}%` }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer z-10"
+                  className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10"
                   title={`${z.label}: ${hasVal ? `${z.value} cm` : 'Chưa đo'}`}
                 >
-                  {/* Glowing measurement dot */}
                   <span
                     className={`block rounded-full transition-all ${
                       isSelected
@@ -178,13 +295,14 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
                         : 'w-2 h-2 bg-zinc-500/80 ring-2 ring-black/70 hover:bg-red-400'
                     }`}
                   />
-                  {/* Floating badge when selected or for key 3-round measurements */}
-                  {(isSelected || (hasVal && (z.key === 'chest' || z.key === 'waist' || z.key === 'hip'))) && (
+                  {showDefaultLabel && (
                     <span
-                      className={`absolute left-4 top-1/2 -translate-y-1/2 whitespace-nowrap px-2 py-0.5 rounded-md text-[10px] font-semibold border backdrop-blur-md transition ${
+                      className={`absolute top-1/2 -translate-y-1/2 whitespace-nowrap px-2 py-0.5 rounded-md text-[10px] font-semibold border backdrop-blur-md transition ${
+                        z.labelSide === 'left' ? 'right-4' : 'left-4'
+                      } ${
                         isSelected
-                          ? 'bg-red-600/95 text-white border-red-400 shadow-lg z-20'
-                          : 'bg-black/80 text-zinc-200 border-zinc-700/80'
+                          ? 'bg-red-600/95 text-white border-red-400 shadow-lg z-30'
+                          : 'bg-black/80 text-zinc-200 border-zinc-700/80 z-20'
                       }`}
                     >
                       {z.shortLabel}: {hasVal ? `${z.value}cm` : '—'}
@@ -197,14 +315,14 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
         </div>
 
         <p className="mt-2 text-[11px] text-slate-400 text-center">
-          Chạm vào từng điểm đỏ trên mô hình 3D hoặc bảng số đo bên cạnh để xem chi tiết
+          Chạm vào từng điểm trên mô hình 3D hoặc bảng số đo để soi chi tiết từng vùng
         </p>
       </div>
 
-      {/* RIGHT: Gender-Specific Automatic BMI + Complete Body Circumference Table */}
+      {/* RIGHT: Gender-Specific Automatic BMI + Split Vòng 2 + Left/Right Limbs */}
       <div className="lg:col-span-7 space-y-5">
         {/* Automatic BMI Panel */}
-        <div className="space-y-3.5">
+        <div className="space-y-3">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
               <div className="text-xs text-slate-400 flex items-center gap-1.5">
@@ -227,7 +345,6 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
             </div>
           </div>
 
-          {/* BMI Scale Bar */}
           <div className="space-y-1.5">
             <div className="relative h-2.5 rounded-full overflow-hidden bg-gradient-to-r from-sky-500 via-emerald-500 via-50% via-amber-400 to-rose-600">
               <div
@@ -244,24 +361,19 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
           </div>
         </div>
 
-        {/* Detailed 7-Zone Body Measurements Grid (Vòng 1, 2, 3, Vai, Bắp tay, Đùi, Bắp chân) */}
+        {/* Section 1: 3 Vòng (tách riêng Eo & Bụng dưới) + Vai */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-white">
-              Bảng số đo chi tiết 3 vòng &amp; Tay – Đùi – Chân
+              Số đo 3 vòng (tách riêng Eo &amp; Bụng dưới) + Vai
             </span>
-            <span className="text-[11px] text-slate-400">
-              Cập nhật: {latest.date}
-            </span>
+            <span className="text-[11px] text-slate-400">Ngày đo: {latest.date}</span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {zones.map((z) => {
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {torsoZones.map((z) => {
               const isSelected = activeZone === z.key;
-              const diff =
-                z.value !== undefined && z.initialValue !== undefined
-                  ? Math.round((z.value - z.initialValue) * 10) / 10
-                  : null;
+              const diff = formatDiff(z.value, z.initialValue);
               return (
                 <button
                   key={z.key}
@@ -279,7 +391,19 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
                   </div>
                   <div className="text-[10px] mt-0.5 text-slate-400">
                     {diff !== null ? (
-                      <span className={diff === 0 ? 'text-slate-500' : z.key === 'waist' ? (diff < 0 ? 'text-emerald-400' : 'text-amber-300') : (diff > 0 ? 'text-emerald-400' : 'text-sky-300')}>
+                      <span
+                        className={
+                          diff === 0
+                            ? 'text-slate-500'
+                            : z.key === 'waist' || z.key === 'lowerBelly'
+                            ? diff < 0
+                              ? 'text-emerald-400'
+                              : 'text-amber-300'
+                            : diff > 0
+                            ? 'text-emerald-400'
+                            : 'text-sky-300'
+                        }
+                      >
                         {diff > 0 ? `+${diff}` : diff} cm vs đầu vào
                       </span>
                     ) : (
@@ -290,7 +414,7 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
               );
             })}
 
-            {/* Extra WHtR / Weight Diff tile to fill 8-slot grid evenly */}
+            {/* WHtR card to balance 6-item grid */}
             <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
               <div className="text-[11px] text-slate-400 flex items-center gap-1">
                 <Activity className="w-3 h-3 text-red-400" />
@@ -302,20 +426,83 @@ export const BodyProportionVisual: React.FC<Props> = ({ member }) => {
           </div>
         </div>
 
-        {/* Compact Body Fat + Progress Summary */}
-        <div className="grid grid-cols-2 gap-2.5 text-xs">
-          <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
-            <div className="text-slate-400 text-[11px]">Phân loại % Mỡ ({isFemale ? 'Nữ' : 'Nam'})</div>
-            <div className="text-white font-semibold mt-0.5">
-              {latest.bodyFatPct}% · <span className="text-slate-300 font-normal">{bmiEval.bodyFatLabel}</span>
-            </div>
+        {/* Section 2: Left vs Right Limbs (Tay, Đùi, Bắp chân) */}
+        <div className="space-y-2">
+          <div className="text-xs font-semibold text-white">
+            Chỉ số Trái / Phải (Theo dõi cân đối 2 bên cơ thể)
           </div>
-          <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
-            <div className="text-slate-400 text-[11px]">Tiến độ Cân nặng &amp; Eo</div>
-            <div className="text-white font-semibold mt-0.5">
-              {weightDiff !== null ? `${weightDiff > 0 ? '+' : ''}${weightDiff} kg` : 'Lần đo đầu'}
-              {waistDiff !== null ? ` · Eo ${waistDiff > 0 ? '+' : ''}${waistDiff} cm` : ''}
-            </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {limbPairs.map((pair) => {
+              const asym =
+                pair.leftVal !== undefined && pair.rightVal !== undefined
+                  ? Math.round(Math.abs(pair.leftVal - pair.rightVal) * 10) / 10
+                  : null;
+              const diffL = formatDiff(pair.leftVal, pair.initLeft);
+              const diffR = formatDiff(pair.rightVal, pair.initRight);
+
+              return (
+                <div
+                  key={pair.title}
+                  className="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold text-white">{pair.title}</span>
+                    {asym !== null && (
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded border ${
+                          asym >= 1
+                            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                            : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+                        }`}
+                      >
+                        {asym === 0 ? 'Cân đều' : `Lệch ${asym}cm`}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setActiveZone(pair.leftKey)}
+                      className={`p-2 rounded-lg border text-left transition cursor-pointer ${
+                        activeZone === pair.leftKey
+                          ? 'bg-red-950/40 border-red-500/70'
+                          : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="text-[10px] text-slate-400">Trái (L)</div>
+                      <div className="text-sm font-bold text-white">
+                        {pair.leftVal !== undefined ? `${pair.leftVal}` : '—'}
+                        {pair.leftVal !== undefined && <span className="text-[10px] font-normal text-slate-400"> cm</span>}
+                      </div>
+                      {diffL !== null && (
+                        <div className="text-[9px] text-slate-400">{diffL > 0 ? `+${diffL}` : diffL}cm</div>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveZone(pair.rightKey)}
+                      className={`p-2 rounded-lg border text-left transition cursor-pointer ${
+                        activeZone === pair.rightKey
+                          ? 'bg-red-950/40 border-red-500/70'
+                          : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="text-[10px] text-slate-400">Phải (R)</div>
+                      <div className="text-sm font-bold text-white">
+                        {pair.rightVal !== undefined ? `${pair.rightVal}` : '—'}
+                        {pair.rightVal !== undefined && <span className="text-[10px] font-normal text-slate-400"> cm</span>}
+                      </div>
+                      {diffR !== null && (
+                        <div className="text-[9px] text-slate-400">{diffR > 0 ? `+${diffR}` : diffR}cm</div>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 

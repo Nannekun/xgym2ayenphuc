@@ -133,20 +133,7 @@ export default function App() {
 
   const handleAddMetric = async (
     id: string,
-    payload: {
-      date: string;
-      weightKg: number;
-      bodyFatPct: number;
-      muscleMassKg: number;
-      waistCm: number;
-      chestCm?: number;
-      hipCm?: number;
-      shoulderCm?: number;
-      armCm?: number;
-      thighCm?: number;
-      calfCm?: number;
-      note?: string;
-    }
+    payload: Omit<import('./types').BodyMetric, 'id'>
   ) => {
     await api.addMetric(id, payload);
     await loadState();

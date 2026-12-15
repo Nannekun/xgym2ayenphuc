@@ -17,13 +17,21 @@ export interface BodyMetric {
   weightKg: number;
   bodyFatPct: number;
   muscleMassKg: number;
-  waistCm: number; // Vòng 2 (Eo)
+  waistCm: number; // Vòng 2 - Eo (vùng nhỏ nhất)
+  lowerBellyCm?: number; // Vòng 2 - Bụng dưới (ngang/dưới rốn)
   chestCm?: number; // Vòng 1 (Ngực)
   hipCm?: number; // Vòng 3 (Mông)
   shoulderCm?: number; // Vòng vai
-  armCm?: number; // Bắp tay
-  thighCm?: number; // Vòng đùi
-  calfCm?: number; // Bắp chân
+  armLeftCm?: number; // Bắp tay trái
+  armRightCm?: number; // Bắp tay phải
+  thighLeftCm?: number; // Đùi trái
+  thighRightCm?: number; // Đùi phải
+  calfLeftCm?: number; // Bắp chân trái
+  calfRightCm?: number; // Bắp chân phải
+  // Legacy fallback fields
+  armCm?: number;
+  thighCm?: number;
+  calfCm?: number;
   note?: string;
 }
 
