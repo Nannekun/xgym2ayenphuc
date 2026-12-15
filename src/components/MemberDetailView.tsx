@@ -28,6 +28,7 @@ import {
   type MealCategoryId,
 } from '../data/nutritionLibrary';
 import { TrainingStyleGuideCard } from './TrainingStyleGuideCard';
+import { ExerciseVisualPreview } from './ExerciseVisualPreview';
 import {
   LineChart,
   Line,
@@ -918,6 +919,11 @@ export const MemberDetailView: React.FC<Props> = ({
                       </div>
                     </div>
 
+                    {selectedExTemplateId && (() => {
+                      const chosen = EXERCISE_LIBRARY.find((e) => e.id === selectedExTemplateId);
+                      return chosen ? <ExerciseVisualPreview exercise={chosen} /> : null;
+                    })()}
+
                     <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
                       <input
                         required
@@ -952,11 +958,6 @@ export const MemberDetailView: React.FC<Props> = ({
                         + Thêm bài
                       </button>
                     </div>
-                    {newEx.note && (
-                      <div className="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-1.5">
-                        💡 Kỹ thuật gợi ý: {newEx.note}
-                      </div>
-                    )}
                   </form>
                 </>
               ) : (
