@@ -216,6 +216,10 @@ export const MembersTab: React.FC<Props> = ({
                 const goal = GOAL_LABELS[m.goalType];
                 const expDays = daysUntilDate(m.expiryDate);
                 const inactiveDays = daysSinceIso(m.lastCheckIn);
+                const totalEx = m.workoutPlan.reduce((s, d) => s + d.exercises.length, 0);
+                const doneEx = m.workoutPlan.reduce((s, d) => s + d.exercises.filter((e) => e.completed).length, 0);
+                const totalMeals = m.nutritionPlan.meals.length;
+                const doneMeals = m.nutritionPlan.meals.filter((ml) => ml.completed).length;
 
                 return (
                   <tr key={m.id} className="hover:bg-slate-800/35 transition">
@@ -261,7 +265,18 @@ export const MembersTab: React.FC<Props> = ({
                       <span className={`inline-block text-[11px] px-2 py-0.5 rounded-full border ${goal.bg}`}>
                         {goal.label}
                       </span>
-                      <p className="text-xs text-slate-400 mt-1 line-clamp-1">{m.goalSummary}</p>
+                      <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                        {totalEx > 0 && (
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded border ${doneEx > 0 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-slate-800/80 text-slate-400 border-slate-700'}`}>
+                            🏋️ {doneEx}/{totalEx} bài
+                          </span>
+                        )}
+                        {totalMeals > 0 && (
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded border ${doneMeals > 0 ? 'bg-amber-500/15 text-amber-300 border-amber-500/30' : 'bg-slate-800/80 text-slate-400 border-slate-700'}`}>
+                            🍽️ {doneMeals}/{totalMeals} bữa
+                          </span>
+                        )}
+                      </div>
                     </td>
 
                     <td className="py-3.5 px-4">

@@ -1,10 +1,9 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Activity,
   Users,
   Fingerprint,
   Smartphone,
-  Dumbbell,
   CheckCircle2,
   AlertTriangle,
   Cloud,
@@ -12,7 +11,12 @@ import {
   KeyRound,
   ShieldCheck,
   Snowflake,
+  Bell,
+  Utensils,
+  Dumbbell,
+  CheckCheck,
 } from 'lucide-react';
+import { formatDateTimeVi } from './utils/nutrition';
 import { SnowfallOverlay } from './components/ChristmasDecor';
 import type { AppState, AuthSession, GymSettings, Member, StaffAccount, TrialLead } from './types';
 import { api } from './api';
@@ -46,10 +50,14 @@ export default function App() {
   const [session, setSession] = useState<AuthSession | null>(() => readSavedSession());
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showPwdModal, setShowPwdModal] = useState(false);
+  const [showNotifPanel, setShowNotifPanel] = useState(false);
   const [snowEnabled, setSnowEnabled] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: 'ok' | 'warn'; text: string } | null>(null);
+  const seenActivityIdsRef = useRef<Set<string> | null>(null);
+  const sessionRef = useRef<AuthSession | null>(session);
+  sessionRef.current = session;
 
   const showToast = (type: 'ok' | 'warn', text: string) => {
     setToast({ type, text });
@@ -75,6 +83,30 @@ export default function App() {
         setState(liveData);
         setLoading(false);
         setError(null);
+
+        // Real-time notification popup for PT & Admin when a member finishes an exercise or meal
+        const acts = liveData.memberActivities || [];
+        if (seenActivityIdsRef.current === null) {
+          seenActivityIdsRef.current = new Set(acts.map((a) => a.id));
+        } else {
+          const curSession = sessionRef.current;
+          const newlyArrived = acts.filter((a) => !seenActivityIdsRef.current!.has(a.id));
+          for (const ev of newlyArrived) {
+            seenActivityIdsRef.current.add(ev.id);
+          }
+          if (curSession && (curSession.role === 'admin' || curSession.role === 'pt') && newlyArrived.length > 0) {
+            const relevant = newlyArrived.find((ev) =>
+              curSession.role === 'admin'
+                ? true
+                : ev.ptName.toLowerCase().includes(curSession.name.toLowerCase()) ||
+                  curSession.name.toLowerCase().includes(ev.ptName.toLowerCase())
+            );
+            if (relevant) {
+              const prefix = relevant.type === 'exercise_done' ? '🏋️' : '🍽️';
+              showToast('ok', `${prefix} ${relevant.memberName}: ${relevant.title} — ${relevant.detail}`);
+            }
+          }
+        }
       },
       () => {}
     );
@@ -247,6 +279,19 @@ export default function App() {
 
   const newLeadsCount = (state.trialLeads || []).filter((l) => l.status === 'new').length;
 
+  // Real-time activities visible to current PT or Admin
+  const visibleActivities = (state.memberActivities || []).filter((ev) => {
+    if (session.role === 'admin') return true;
+    if (session.role === 'pt') {
+      return (
+        ev.ptName.toLowerCase().includes(session.name.toLowerCase()) ||
+        session.name.toLowerCase().includes(ev.ptName.toLowerCase())
+      );
+    }
+    return false;
+  });
+  const unreadActivities = visibleActivities.filter((ev) => !ev.readByPt);
+
   const roleBadge =
     session.role === 'admin'
       ? { label: 'Admin', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' }
@@ -287,7 +332,114 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 relative">
+            {(session.role === 'pt' || session.role === 'admin') && (
+              <div className="relative">
+                <button
+                  onClick={() => setShowNotifPanel((v) => !v)}
+                  title="Thông báo học viên hoàn thành bài tập & bữa ăn (Real-time)"
+                  className={`relative p-1.5 rounded-xl border transition cursor-pointer ${
+                    unreadActivities.length > 0
+                      ? 'bg-red-600/20 border-red-500/60 text-red-300'
+                      : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'
+                  }`}
+                >
+                  <Bell className="w-4 h-4" />
+                  {unreadActivities.length > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center shadow">
+                      {unreadActivities.length > 9 ? '9+' : unreadActivities.length}
+                    </span>
+                  )}
+                </button>
+
+                {showNotifPanel && (
+                  <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl z-50 overflow-hidden">
+                    <div className="p-3.5 border-b border-slate-800 flex items-center justify-between gap-2">
+                      <div>
+                        <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                          Hoạt động học viên Real-time
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          {unreadActivities.length > 0
+                            ? `${unreadActivities.length} thông báo mới chưa xem`
+                            : 'Đã xem tất cả thông báo'}
+                        </div>
+                      </div>
+                      {unreadActivities.length > 0 && (
+                        <button
+                          onClick={async () => {
+                            await api.markActivitiesRead(unreadActivities.map((a) => a.id));
+                            await loadState();
+                          }}
+                          className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 flex items-center gap-1 cursor-pointer"
+                        >
+                          <CheckCheck className="w-3.5 h-3.5" />
+                          Đã xem hết
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="max-h-96 overflow-y-auto divide-y divide-slate-800/80">
+                      {visibleActivities.length === 0 ? (
+                        <div className="p-6 text-center text-xs text-slate-500">
+                          Chưa có thông báo nào. Khi học viên tick hoàn thành bài tập hoặc bữa ăn trên điện thoại, thông báo sẽ nhảy lên ngay tại đây!
+                        </div>
+                      ) : (
+                        visibleActivities.slice(0, 25).map((ev) => (
+                          <div
+                            key={ev.id}
+                            onClick={async () => {
+                              if (!ev.readByPt) {
+                                await api.markActivitiesRead([ev.id]);
+                                await loadState();
+                              }
+                              setSelectedMemberId(ev.memberId);
+                              setShowNotifPanel(false);
+                            }}
+                            className={`p-3.5 flex items-start gap-3 cursor-pointer transition hover:bg-slate-800/50 ${
+                              !ev.readByPt ? 'bg-red-950/20' : ''
+                            }`}
+                          >
+                            <div
+                              className={`p-2 rounded-xl shrink-0 mt-0.5 ${
+                                ev.type === 'exercise_done'
+                                  ? 'bg-emerald-500/15 text-emerald-400'
+                                  : 'bg-amber-500/15 text-amber-300'
+                              }`}
+                            >
+                              {ev.type === 'exercise_done' ? (
+                                <Dumbbell className="w-4 h-4" />
+                              ) : (
+                                <Utensils className="w-4 h-4" />
+                              )}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-white truncate">
+                                  {ev.memberName}
+                                </span>
+                                <span className="text-[10px] text-slate-500 shrink-0">
+                                  {formatDateTimeVi(ev.timestamp)}
+                                </span>
+                              </div>
+                              <div className="text-xs text-slate-200 mt-0.5">{ev.title}</div>
+                              <div className="text-[11px] text-slate-400 mt-0.5 line-clamp-2">
+                                {ev.detail}
+                              </div>
+                            </div>
+                            {!ev.readByPt && (
+                              <span className="w-2 h-2 rounded-full bg-red-500 shrink-0 mt-1.5" />
+                            )}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             <button
               onClick={() => setSnowEnabled((v) => !v)}
               title={snowEnabled ? 'Tắt tuyết rơi' : 'Bật tuyết rơi'}
@@ -396,6 +548,10 @@ export default function App() {
             members={state.members}
             lockedMemberId={session.id}
             onUpdateMember={handleUpdateMember}
+            onLogMemberActivity={async (memberId, payload, activity) => {
+              await api.logMemberActivity(memberId, payload, activity);
+              await loadState();
+            }}
           />
         ) : selectedMember ? (
           <MemberDetailView
@@ -471,6 +627,10 @@ export default function App() {
           <MemberPortalView
             members={state.members}
             onUpdateMember={handleUpdateMember}
+            onLogMemberActivity={async (memberId, payload, activity) => {
+              await api.logMemberActivity(memberId, payload, activity);
+              await loadState();
+            }}
           />
         )}
       </main>

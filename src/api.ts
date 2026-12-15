@@ -1,5 +1,13 @@
 import { doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
-import type { AppState, AuthSession, GymSettings, Member, StaffAccount, TrialLead } from '../types';
+import type {
+  AppState,
+  AuthSession,
+  GymSettings,
+  Member,
+  MemberActivityEvent,
+  StaffAccount,
+  TrialLead,
+} from '../types';
 import { createClientSeed } from './data/seed';
 import { daysUntilDate, normalizeGoalType } from './utils/nutrition';
 import { firestoreDb, isFirebaseConfigured } from './firebaseConfig';
@@ -34,6 +42,7 @@ function ensureAuthDefaults(data: AppState): AppState {
     members: migratedMembers,
     staffAccounts: staffList,
     trialLeads: migratedLeads,
+    memberActivities: data.memberActivities || [],
   };
 }
 
@@ -499,6 +508,39 @@ export const api = {
   async updateLeadStatus(leadId: string, status: TrialLead['status']): Promise<void> {
     const db = await readState();
     db.trialLeads = (db.trialLeads || []).map((l) => (l.id === leadId ? { ...l, status } : l));
+    await persistState(db);
+  },
+
+  async logMemberActivity(
+    memberId: string,
+    payload: Partial<Member>,
+    activity?: Omit<MemberActivityEvent, 'id' | 'timestamp' | 'readByPt'>
+  ): Promise<void> {
+    const db = await readState();
+    const idx = db.members.findIndex((m) => m.id === memberId);
+    if (idx === -1) throw new Error('Không tìm thấy học viên');
+    db.members[idx] = { ...db.members[idx], ...payload, id: memberId };
+
+    if (activity) {
+      const ev: MemberActivityEvent = {
+        ...activity,
+        id: 'act-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        timestamp: new Date().toISOString(),
+        readByPt: false,
+      };
+      db.memberActivities = [ev, ...(db.memberActivities || [])].slice(0, 100);
+    }
+
+    await persistState(db);
+  },
+
+  async markActivitiesRead(activityIds: string[]): Promise<void> {
+    if (activityIds.length === 0) return;
+    const idSet = new Set(activityIds);
+    const db = await readState();
+    db.memberActivities = (db.memberActivities || []).map((a) =>
+      idSet.has(a.id) ? { ...a, readByPt: true } : a
+    );
     await persistState(db);
   },
 };

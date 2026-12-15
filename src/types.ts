@@ -160,6 +160,19 @@ export interface HourlyOccupancy {
   count: number;
 }
 
+export interface MemberActivityEvent {
+  id: string;
+  memberId: string;
+  memberName: string;
+  deviceUserId: string;
+  ptName: string;
+  type: 'exercise_done' | 'meal_done';
+  title: string;
+  detail: string;
+  timestamp: string;
+  readByPt?: boolean;
+}
+
 export interface AppState {
   settings: GymSettings;
   members: Member[];
@@ -167,4 +180,5 @@ export interface AppState {
   hourlyOccupancy: HourlyOccupancy[];
   staffAccounts?: StaffAccount[];
   trialLeads?: TrialLead[];
+  memberActivities?: MemberActivityEvent[];
 }

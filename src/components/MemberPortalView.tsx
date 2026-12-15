@@ -9,7 +9,7 @@ import {
   Flame,
   Info,
 } from 'lucide-react';
-import type { Member } from '../types';
+import type { Member, MemberActivityEvent } from '../types';
 import { GOAL_LABELS, getLatestMetric } from '../utils/nutrition';
 import { TrainingStyleGuideCard } from './TrainingStyleGuideCard';
 import { findExerciseByName } from '../data/exerciseLibrary';
@@ -20,10 +20,21 @@ interface Props {
   members: Member[];
   lockedMemberId?: string;
   onUpdateMember: (id: string, payload: Partial<Member>) => Promise<void>;
+  onLogMemberActivity?: (
+    memberId: string,
+    payload: Partial<Member>,
+    activity?: Omit<MemberActivityEvent, 'id' | 'timestamp' | 'readByPt'>
+  ) => Promise<void>;
 }
 
-export const MemberPortalView: React.FC<Props> = ({ members, lockedMemberId, onUpdateMember }) => {
+export const MemberPortalView: React.FC<Props> = ({
+  members,
+  lockedMemberId,
+  onUpdateMember,
+  onLogMemberActivity,
+}) => {
   const [selectedId, setSelectedId] = useState(lockedMemberId || members[0]?.id || '');
+  const [selectedDayIdx, setSelectedDayIdx] = useState(0);
   const [expandedExId, setExpandedExId] = useState<string | null>(null);
   const member = members.find((m) => m.id === (lockedMemberId || selectedId)) || members[0];
 
@@ -31,30 +42,76 @@ export const MemberPortalView: React.FC<Props> = ({ members, lockedMemberId, onU
 
   const latest = getLatestMetric(member);
   const goal = GOAL_LABELS[member.goalType];
-  const todayWorkout = member.workoutPlan[0];
+  const safeDayIdx = selectedDayIdx < member.workoutPlan.length ? selectedDayIdx : 0;
+  const todayWorkout = member.workoutPlan[safeDayIdx];
 
   const toggleEx = async (exId: string) => {
     if (!todayWorkout) return;
+    const targetEx = todayWorkout.exercises.find((e) => e.id === exId);
+    const nextCompleted = !targetEx?.completed;
+
     const updated = member.workoutPlan.map((d, idx) =>
-      idx !== 0
+      idx !== safeDayIdx
         ? d
         : {
             ...d,
             exercises: d.exercises.map((ex) =>
-              ex.id === exId ? { ...ex, completed: !ex.completed } : ex
+              ex.id === exId ? { ...ex, completed: nextCompleted } : ex
             ),
           }
     );
-    await onUpdateMember(member.id, { workoutPlan: updated });
+
+    const updatedDay = updated[safeDayIdx];
+    const doneCount = updatedDay.exercises.filter((e) => e.completed).length;
+    const totalCount = updatedDay.exercises.length;
+
+    if (onLogMemberActivity && nextCompleted && targetEx) {
+      await onLogMemberActivity(
+        member.id,
+        { workoutPlan: updated },
+        {
+          memberId: member.id,
+          memberName: member.name,
+          deviceUserId: member.deviceUserId,
+          ptName: member.ptName,
+          type: 'exercise_done',
+          title: `Hoàn thành bài: ${targetEx.name}`,
+          detail: `${todayWorkout.day} (${todayWorkout.focus}) · Tiến độ ${doneCount}/${totalCount} bài`,
+        }
+      );
+    } else {
+      await onUpdateMember(member.id, { workoutPlan: updated });
+    }
   };
 
   const toggleMeal = async (mealId: string) => {
+    const targetMeal = member.nutritionPlan.meals.find((m) => m.id === mealId);
+    const nextCompleted = !targetMeal?.completed;
+
     const updatedMeals = member.nutritionPlan.meals.map((m) =>
-      m.id === mealId ? { ...m, completed: !m.completed } : m
+      m.id === mealId ? { ...m, completed: nextCompleted } : m
     );
-    await onUpdateMember(member.id, {
-      nutritionPlan: { ...member.nutritionPlan, meals: updatedMeals },
-    });
+    const nextPlan = { ...member.nutritionPlan, meals: updatedMeals };
+    const nextEatenCal = updatedMeals.filter((m) => m.completed).reduce((s, m) => s + m.calories, 0);
+    const doneMeals = updatedMeals.filter((m) => m.completed).length;
+
+    if (onLogMemberActivity && nextCompleted && targetMeal) {
+      await onLogMemberActivity(
+        member.id,
+        { nutritionPlan: nextPlan },
+        {
+          memberId: member.id,
+          memberName: member.name,
+          deviceUserId: member.deviceUserId,
+          ptName: member.ptName,
+          type: 'meal_done',
+          title: `Đã ăn xong bữa ${targetMeal.slot} (${targetMeal.time})`,
+          detail: `${targetMeal.foods} · Đã nạp ${nextEatenCal}/${member.nutritionPlan.targetCalories} kcal (${doneMeals}/${updatedMeals.length} bữa)`,
+        }
+      );
+    } else {
+      await onUpdateMember(member.id, { nutritionPlan: nextPlan });
+    }
   };
 
   const eatenCal = member.nutritionPlan.meals
@@ -138,13 +195,31 @@ export const MemberPortalView: React.FC<Props> = ({ members, lockedMemberId, onU
       {/* Member's Training Style Explanation & Role Models */}
       <TrainingStyleGuideCard styleType={member.goalType} />
 
-      {/* Today's Workout Checklist */}
+      {/* Today's Workout Checklist with Day Selector */}
       <div className="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h3 className="text-base font-semibold text-white flex items-center gap-2">
             <Dumbbell className="w-4 h-4 text-indigo-400" />
-            Bài tập hôm nay {todayWorkout ? `(${todayWorkout.focus})` : ''}
+            Bài tập {todayWorkout ? `— ${todayWorkout.day} (${todayWorkout.focus})` : ''}
           </h3>
+          {member.workoutPlan.length > 1 && (
+            <div className="flex flex-wrap gap-1.5">
+              {member.workoutPlan.map((d, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setSelectedDayIdx(idx)}
+                  className={`text-[11px] px-2.5 py-1 rounded-lg border transition cursor-pointer ${
+                    safeDayIdx === idx
+                      ? 'bg-red-600 text-white border-red-500 font-semibold'
+                      : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                  }`}
+                >
+                  {d.day}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         {todayWorkout ? (
           <div className="space-y-2.5">
