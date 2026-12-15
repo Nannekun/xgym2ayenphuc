@@ -8,23 +8,43 @@ import {
   CheckCircle2,
   AlertTriangle,
   Cloud,
+  LogOut,
+  KeyRound,
+  ShieldCheck,
 } from 'lucide-react';
-import type { AppState, GymSettings, Member, RoleMode } from './types';
+import type { AppState, AuthSession, GymSettings, Member, StaffAccount, TrialLead } from './types';
 import { api } from './api';
 import { OverviewTab } from './components/OverviewTab';
 import { MembersTab } from './components/MembersTab';
 import { MemberDetailView } from './components/MemberDetailView';
 import { FingerprintSyncTab } from './components/FingerprintSyncTab';
 import { MemberPortalView } from './components/MemberPortalView';
+import { PublicLandingPage } from './components/PublicLandingPage';
+import { LoginModal } from './components/LoginModal';
+import { ChangePasswordModal } from './components/ChangePasswordModal';
+import { AdminAccountsTab } from './components/AdminAccountsTab';
 
-type TabId = 'overview' | 'members' | 'fingerprint' | 'portal';
+type TabId = 'overview' | 'members' | 'accounts' | 'fingerprint' | 'portal';
+
+const SESSION_KEY = 'xgym_pro_auth_session_v1';
+
+function readSavedSession(): AuthSession | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    return raw ? (JSON.parse(raw) as AuthSession) : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function App() {
   const [state, setState] = useState<AppState | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [session, setSession] = useState<AuthSession | null>(() => readSavedSession());
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showPwdModal, setShowPwdModal] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>('overview');
-  const [role, setRole] = useState<RoleMode>('admin');
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: 'ok' | 'warn'; text: string } | null>(null);
 
@@ -53,12 +73,31 @@ export default function App() {
         setLoading(false);
         setError(null);
       },
-      () => {
-        // Fallback already handled by loadState
-      }
+      () => {}
     );
     return () => unsub();
   }, [loadState]);
+
+  const handleLogin = async (identifier: string, password: string) => {
+    const logged = await api.login(identifier, password);
+    setSession(logged);
+    localStorage.setItem(SESSION_KEY, JSON.stringify(logged));
+    setSelectedMemberId(null);
+    if (logged.role === 'pt') {
+      setActiveTab('members');
+    } else if (logged.role === 'admin') {
+      setActiveTab('overview');
+    }
+    showToast('ok', `Xin chào ${logged.name}!`);
+    return logged;
+  };
+
+  const handleLogout = () => {
+    setSession(null);
+    setSelectedMemberId(null);
+    localStorage.removeItem(SESSION_KEY);
+    showToast('ok', 'Đã đăng xuất khỏi hệ thống');
+  };
 
   const handleScan = async (deviceUserId: string, source: 'fingerprint' | 'manual' = 'fingerprint') => {
     try {
@@ -116,22 +155,10 @@ export default function App() {
     showToast('ok', 'Đã khôi phục dữ liệu mẫu ban đầu');
   };
 
-  const handleRoleSwitch = (nextRole: RoleMode) => {
-    setRole(nextRole);
-    setSelectedMemberId(null);
-    if (nextRole === 'member') {
-      setActiveTab('portal');
-    } else if (nextRole === 'pt') {
-      setActiveTab('members');
-    } else {
-      setActiveTab('overview');
-    }
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400 text-sm">
-        Đang khởi động hệ thống FitTrack Pro...
+        Đang tải hệ thống XGYM PRO FITNESS...
       </div>
     );
   }
@@ -151,66 +178,115 @@ export default function App() {
     );
   }
 
-  const selectedMember = selectedMemberId
-    ? state.members.find((m) => m.id === selectedMemberId) || null
-    : null;
   const insideCount = state.members.filter((m) => m.isInsideGym).length;
+
+  // 1. PUBLIC VISITOR (NOT LOGGED IN) -> Brand Landing Page only!
+  if (!session) {
+    return (
+      <>
+        <PublicLandingPage
+          settings={state.settings}
+          insideCount={insideCount}
+          onOpenLogin={() => setShowLoginModal(true)}
+          onSubmitLead={async (payload) => {
+            await api.submitTrialLead(payload);
+            await loadState();
+          }}
+        />
+        {showLoginModal && (
+          <LoginModal
+            onClose={() => setShowLoginModal(false)}
+            onLogin={handleLogin}
+          />
+        )}
+      </>
+    );
+  }
+
+  // Filter members by role: PT only sees assigned trainees, Admin sees all
+  const visibleMembers =
+    session.role === 'pt'
+      ? state.members.filter(
+          (m) =>
+            m.ptName.toLowerCase().includes(session.name.toLowerCase()) ||
+            session.name.toLowerCase().includes(m.ptName.toLowerCase())
+        )
+      : state.members;
+
+  const selectedMember = selectedMemberId
+    ? visibleMembers.find((m) => m.id === selectedMemberId) || null
+    : null;
+
+  const newLeadsCount = (state.trialLeads || []).filter((l) => l.status === 'new').length;
+
+  const roleBadge =
+    session.role === 'admin'
+      ? { label: 'Admin', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' }
+      : session.role === 'pt'
+      ? { label: 'Huấn luyện viên', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30' }
+      : { label: 'Hội viên', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' };
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* Top Navbar */}
+      {/* Authenticated Navbar */}
       <header className="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30">
               <Dumbbell className="w-5 h-5" />
             </div>
             <div>
               <div className="font-bold text-white leading-tight flex items-center gap-2">
-                {state.settings.gymName}
+                <span className="truncate max-w-[180px] sm:max-w-none">{state.settings.gymName}</span>
                 <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   {insideCount}/{state.settings.maxCapacity} đang tập
                 </span>
                 {api.isCloudEnabled && (
-                  <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                  <span className="hidden lg:inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
                     <Cloud className="w-3 h-3" />
                     Firebase Cloud
                   </span>
                 )}
               </div>
-              <div className="text-[11px] text-slate-400">Quản lý lưu lượng &amp; Cá nhân hóa học viên</div>
+              <div className="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+                <span className={`px-1.5 py-0.2 rounded border text-[10px] font-semibold ${roleBadge.cls}`}>
+                  {roleBadge.label}
+                </span>
+                <span className="text-slate-300 font-medium">{session.name}</span>
+              </div>
             </div>
           </div>
 
-          {/* Role Switcher */}
-          <div className="flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 text-xs">
-            {[
-              { id: 'admin', label: 'Admin / Lễ tân' },
-              { id: 'pt', label: 'Huấn luyện viên' },
-              { id: 'member', label: 'Góc nhìn Học viên' },
-            ].map((r) => (
-              <button
-                key={r.id}
-                onClick={() => handleRoleSwitch(r.id as RoleMode)}
-                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${
-                  role === r.id
-                    ? 'bg-indigo-600 text-white font-medium'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                {r.label}
-              </button>
-            ))}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowPwdModal(true)}
+              className="text-xs px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <KeyRound className="w-3.5 h-3.5 text-indigo-400" />
+              <span className="hidden sm:inline">Đổi MK</span>
+            </button>
+            <button
+              onClick={handleLogout}
+              className="text-xs px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Đăng xuất</span>
+            </button>
           </div>
         </div>
 
-        {/* Navigation Tabs (hidden when viewing Member Portal directly) */}
-        {role !== 'member' && (
+        {/* Role-specific Navigation Tabs */}
+        {session.role === 'admin' && (
           <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto pb-2">
             {[
               { id: 'overview', label: 'Tổng quan & Lưu lượng', icon: Activity },
               { id: 'members', label: `Học viên (${state.members.length})`, icon: Users },
+              {
+                id: 'accounts',
+                label: newLeadsCount > 0 ? `Tài khoản & Khách mới (${newLeadsCount})` : 'Tài khoản & Khách mới',
+                icon: ShieldCheck,
+              },
               { id: 'fingerprint', label: 'Kết nối máy vân tay', icon: Fingerprint },
               { id: 'portal', label: 'Xem thử App Học viên', icon: Smartphone },
             ].map((tab) => {
@@ -236,11 +312,26 @@ export default function App() {
             })}
           </div>
         )}
+
+        {session.role === 'pt' && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto pb-2">
+            <button
+              onClick={() => {
+                setSelectedMemberId(null);
+                setActiveTab('members');
+              }}
+              className="px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-2 bg-slate-800 text-white border border-slate-700 cursor-pointer"
+            >
+              <Users className="w-3.5 h-3.5" />
+              Học viên của tôi ({visibleMembers.length})
+            </button>
+          </div>
+        )}
       </header>
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 max-w-md animate-fade-in">
+        <div className="fixed bottom-5 right-5 z-50 max-w-md">
           <div
             className={`px-4 py-3 rounded-2xl border shadow-2xl flex items-center gap-3 text-sm ${
               toast.type === 'ok'
@@ -258,15 +349,29 @@ export default function App() {
         </div>
       )}
 
-      {/* Main Content */}
+      {/* Main Content — strictly scoped by role */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
-        {selectedMember ? (
+        {session.role === 'member' ? (
+          <MemberPortalView
+            members={state.members}
+            lockedMemberId={session.id}
+            onUpdateMember={handleUpdateMember}
+          />
+        ) : selectedMember ? (
           <MemberDetailView
             member={selectedMember}
             logs={state.attendanceLogs}
             onBack={() => setSelectedMemberId(null)}
             onUpdateMember={handleUpdateMember}
             onAddMetric={handleAddMetric}
+          />
+        ) : session.role === 'pt' ? (
+          <MembersTab
+            members={visibleMembers}
+            inactiveAlertDays={state.settings.inactiveAlertDays}
+            onSelectMember={(m) => setSelectedMemberId(m.id)}
+            onScan={handleScan}
+            onCreateMember={handleCreateMember}
           />
         ) : activeTab === 'overview' ? (
           <OverviewTab
@@ -282,6 +387,25 @@ export default function App() {
             onScan={handleScan}
             onCreateMember={handleCreateMember}
           />
+        ) : activeTab === 'accounts' ? (
+          <AdminAccountsTab
+            staffAccounts={state.staffAccounts || []}
+            trialLeads={state.trialLeads || []}
+            onCreateStaff={async (payload: Omit<StaffAccount, 'id'>) => {
+              await api.createStaffAccount(payload);
+              await loadState();
+              showToast('ok', `Đã cấp tài khoản cho ${payload.name}`);
+            }}
+            onDeleteStaff={async (id: string) => {
+              await api.deleteStaffAccount(id);
+              await loadState();
+              showToast('ok', 'Đã xóa tài khoản');
+            }}
+            onUpdateLeadStatus={async (leadId: string, status: TrialLead['status']) => {
+              await api.updateLeadStatus(leadId, status);
+              await loadState();
+            }}
+          />
         ) : activeTab === 'fingerprint' ? (
           <FingerprintSyncTab
             settings={state.settings}
@@ -296,6 +420,16 @@ export default function App() {
           />
         )}
       </main>
+
+      {showPwdModal && (
+        <ChangePasswordModal
+          onClose={() => setShowPwdModal(false)}
+          onChangePassword={async (oldPwd, newPwd) => {
+            await api.changePassword(session, oldPwd, newPwd);
+            showToast('ok', 'Đã đổi mật khẩu thành công!');
+          }}
+        />
+      )}
     </div>
   );
 }

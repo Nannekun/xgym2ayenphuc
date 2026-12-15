@@ -1,5 +1,5 @@
 import { doc, getDoc, onSnapshot, setDoc } from 'firebase/firestore';
-import type { AppState, GymSettings, Member } from '../types';
+import type { AppState, AuthSession, GymSettings, Member, StaffAccount, TrialLead } from '../types';
 import { createClientSeed } from './data/seed';
 import { daysUntilDate } from './utils/nutrition';
 import { firestoreDb, isFirebaseConfigured } from './firebaseConfig';
@@ -7,6 +7,19 @@ import { firestoreDb, isFirebaseConfigured } from './firebaseConfig';
 const STORAGE_KEY = 'xgym_pro_fitness_state_v1';
 const GYM_DOC_COLLECTION = 'gyms';
 const GYM_DOC_ID = 'xgym2ayenphuc';
+
+function normalizePhone(s: string) {
+  return s.replace(/\s+/g, '').replace(/[^0-9]/g, '');
+}
+
+function ensureAuthDefaults(data: AppState): AppState {
+  const seed = createClientSeed();
+  return {
+    ...data,
+    staffAccounts: data.staffAccounts && data.staffAccounts.length > 0 ? data.staffAccounts : seed.staffAccounts,
+    trialLeads: data.trialLeads || [],
+  };
+}
 
 function sanitizeForFirestore<T>(data: T): T {
   return JSON.parse(JSON.stringify(data));
@@ -37,7 +50,7 @@ async function readState(): Promise<AppState> {
     const ref = doc(firestoreDb, GYM_DOC_COLLECTION, GYM_DOC_ID);
     const snap = await getDoc(ref);
     if (snap.exists()) {
-      const data = snap.data() as AppState;
+      const data = ensureAuthDefaults(snap.data() as AppState);
       writeLocalState(data);
       return data;
     }
@@ -46,7 +59,7 @@ async function readState(): Promise<AppState> {
     writeLocalState(seed);
     return seed;
   }
-  return readLocalState();
+  return ensureAuthDefaults(readLocalState());
 }
 
 async function persistState(state: AppState): Promise<void> {
@@ -72,7 +85,7 @@ export const api = {
       ref,
       (snap) => {
         if (snap.exists()) {
-          const data = snap.data() as AppState;
+          const data = ensureAuthDefaults(snap.data() as AppState);
           writeLocalState(data);
           onChange(data);
         }
@@ -300,5 +313,119 @@ export const api = {
     const initial = createClientSeed();
     await persistState(initial);
     return initial;
+  },
+
+  async login(identifier: string, password: string): Promise<AuthSession> {
+    const db = await readState();
+    const idTrim = identifier.trim();
+    const idLower = idTrim.toLowerCase();
+    const idPhone = normalizePhone(idTrim);
+
+    // 1. Check Admin & PT staff accounts
+    const staff = (db.staffAccounts || []).find(
+      (s) => s.username.toLowerCase() === idLower && s.active
+    );
+    if (staff) {
+      if (staff.password !== password) {
+        throw new Error('Mật khẩu không đúng. Vui lòng thử lại.');
+      }
+      return {
+        role: staff.role,
+        id: staff.id,
+        name: staff.name,
+        username: staff.username,
+      };
+    }
+
+    // 2. Check Member accounts (by deviceUserId or phone)
+    const member = db.members.find(
+      (m) =>
+        m.deviceUserId.trim().toLowerCase() === idLower ||
+        (idPhone.length >= 8 && normalizePhone(m.phone) === idPhone)
+    );
+    if (member) {
+      const memberPwd = member.password || '123456';
+      if (memberPwd !== password) {
+        throw new Error('Mật khẩu học viên không đúng (mặc định là 123456).');
+      }
+      return {
+        role: 'member',
+        id: member.id,
+        name: member.name,
+        username: member.deviceUserId,
+      };
+    }
+
+    throw new Error('Không tìm thấy tài khoản (nhập tên đăng nhập, ID vân tay hoặc SĐT).');
+  },
+
+  async changePassword(session: AuthSession, oldPassword: string, newPassword: string): Promise<void> {
+    if (newPassword.trim().length < 4) {
+      throw new Error('Mật khẩu mới cần ít nhất 4 ký tự.');
+    }
+    const db = await readState();
+    if (session.role === 'member') {
+      const m = db.members.find((x) => x.id === session.id);
+      if (!m) throw new Error('Không tìm thấy học viên.');
+      if ((m.password || '123456') !== oldPassword) {
+        throw new Error('Mật khẩu hiện tại không đúng.');
+      }
+      m.password = newPassword.trim();
+    } else {
+      const s = (db.staffAccounts || []).find((x) => x.id === session.id);
+      if (!s) throw new Error('Không tìm thấy tài khoản.');
+      if (s.password !== oldPassword) {
+        throw new Error('Mật khẩu hiện tại không đúng.');
+      }
+      s.password = newPassword.trim();
+    }
+    await persistState(db);
+  },
+
+  async createStaffAccount(payload: Omit<StaffAccount, 'id'>): Promise<StaffAccount> {
+    const db = await readState();
+    const list = db.staffAccounts || [];
+    if (list.some((s) => s.username.toLowerCase() === payload.username.trim().toLowerCase())) {
+      throw new Error('Tên đăng nhập này đã tồn tại.');
+    }
+    const created: StaffAccount = {
+      ...payload,
+      id: 'staff-' + Date.now(),
+      username: payload.username.trim().toLowerCase(),
+    };
+    db.staffAccounts = [...list, created];
+    await persistState(db);
+    return created;
+  },
+
+  async updateStaffAccount(id: string, payload: Partial<StaffAccount>): Promise<void> {
+    const db = await readState();
+    db.staffAccounts = (db.staffAccounts || []).map((s) => (s.id === id ? { ...s, ...payload, id } : s));
+    await persistState(db);
+  },
+
+  async deleteStaffAccount(id: string): Promise<void> {
+    const db = await readState();
+    db.staffAccounts = (db.staffAccounts || []).filter((s) => s.id !== id);
+    await persistState(db);
+  },
+
+  async submitTrialLead(payload: Omit<TrialLead, 'id' | 'createdAt' | 'status'>): Promise<TrialLead> {
+    const db = await readState();
+    const lead: TrialLead = {
+      ...payload,
+      id: 'lead-' + Date.now(),
+      createdAt: new Date().toISOString(),
+      status: 'new',
+    };
+    db.trialLeads = [lead, ...(db.trialLeads || [])];
+    await persistState(db);
+    return lead;
+  },
+
+  async updateLeadStatus(leadId: string, status: TrialLead['status']): Promise<void> {
+    const db = await readState();
+    db.trialLeads = (db.trialLeads || []).map((l) => (l.id === leadId ? { ...l, status } : l));
+    await persistState(db);
   },
 };

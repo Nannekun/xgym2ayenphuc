@@ -13,12 +13,13 @@ import { GOAL_LABELS, getLatestMetric } from '../utils/nutrition';
 
 interface Props {
   members: Member[];
+  lockedMemberId?: string;
   onUpdateMember: (id: string, payload: Partial<Member>) => Promise<void>;
 }
 
-export const MemberPortalView: React.FC<Props> = ({ members, onUpdateMember }) => {
-  const [selectedId, setSelectedId] = useState(members[0]?.id || '');
-  const member = members.find((m) => m.id === selectedId) || members[0];
+export const MemberPortalView: React.FC<Props> = ({ members, lockedMemberId, onUpdateMember }) => {
+  const [selectedId, setSelectedId] = useState(lockedMemberId || members[0]?.id || '');
+  const member = members.find((m) => m.id === (lockedMemberId || selectedId)) || members[0];
 
   if (!member) return null;
 
@@ -56,28 +57,30 @@ export const MemberPortalView: React.FC<Props> = ({ members, onUpdateMember }) =
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
-      {/* Selector so owner can preview any member's mobile experience */}
-      <div className="bg-indigo-950/50 border border-indigo-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div className="text-xs font-semibold text-indigo-300 uppercase tracking-wider">
-            Chế độ xem thử giao diện Học viên (Mobile)
+      {/* Selector only shown in Admin preview mode; hidden when a real Member is logged in */}
+      {!lockedMemberId && (
+        <div className="bg-indigo-950/50 border border-indigo-500/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="text-xs font-semibold text-indigo-300 uppercase tracking-wider">
+              Chế độ xem thử giao diện Học viên (Mobile)
+            </div>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Chọn một học viên để xem lịch tập &amp; thực đơn cá nhân hóa mà họ nhìn thấy trên điện thoại
+            </p>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Chọn một học viên để xem lịch tập &amp; thực đơn cá nhân hóa mà họ nhìn thấy trên điện thoại
-          </p>
+          <select
+            value={member.id}
+            onChange={(e) => setSelectedId(e.target.value)}
+            className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
+          >
+            {members.map((m) => (
+              <option key={m.id} value={m.id}>
+                #{m.deviceUserId} — {m.name} ({GOAL_LABELS[m.goalType].label})
+              </option>
+            ))}
+          </select>
         </div>
-        <select
-          value={member.id}
-          onChange={(e) => setSelectedId(e.target.value)}
-          className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
-        >
-          {members.map((m) => (
-            <option key={m.id} value={m.id}>
-              #{m.deviceUserId} — {m.name} ({GOAL_LABELS[m.goalType].label})
-            </option>
-          ))}
-        </select>
-      </div>
+      )}
 
       {/* Personal Goal Card */}
       <div className="bg-gradient-to-br from-slate-900 to-indigo-950/60 border border-slate-800 rounded-3xl p-6">

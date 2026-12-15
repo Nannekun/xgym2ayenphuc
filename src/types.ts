@@ -61,9 +61,38 @@ export interface NutritionPlan {
   meals: MealItem[];
 }
 
+export interface StaffAccount {
+  id: string;
+  username: string;
+  password: string;
+  name: string;
+  role: 'admin' | 'pt';
+  phone?: string;
+  active: boolean;
+}
+
+export interface TrialLead {
+  id: string;
+  name: string;
+  phone: string;
+  goalType: GoalType;
+  preferredTime: string;
+  note?: string;
+  createdAt: string;
+  status: 'new' | 'contacted' | 'converted';
+}
+
+export interface AuthSession {
+  role: RoleMode;
+  id: string;
+  name: string;
+  username: string;
+}
+
 export interface Member {
   id: string;
   deviceUserId: string; // Mã ID trên máy chấm vân tay (vd: 101, 102...)
+  password?: string; // Mật khẩu đăng nhập học viên (mặc định 123456)
   name: string;
   phone: string;
   gender: 'male' | 'female';
@@ -120,4 +149,6 @@ export interface AppState {
   members: Member[];
   attendanceLogs: AttendanceLog[];
   hourlyOccupancy: HourlyOccupancy[];
+  staffAccounts?: StaffAccount[];
+  trialLeads?: TrialLead[];
 }
