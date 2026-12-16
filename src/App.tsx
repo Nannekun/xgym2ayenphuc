@@ -15,8 +15,10 @@ import {
   Utensils,
   Dumbbell,
   CheckCheck,
+  BookOpen,
 } from 'lucide-react';
 import { formatDateTimeVi } from './utils/nutrition';
+import { LibraryPortalPage } from './components/LibraryPortalPage';
 import { SnowfallOverlay } from './components/ChristmasDecor';
 import type { AppState, AuthSession, GymSettings, Member, StaffAccount, TrialLead } from './types';
 import { api, applyAutoCheckout } from './api';
@@ -48,6 +50,9 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [session, setSession] = useState<AuthSession | null>(() => readSavedSession());
+  const [isLibraryRoute, setIsLibraryRoute] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.location.pathname.startsWith('/thu-vien') : false
+  );
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showPwdModal, setShowPwdModal] = useState(false);
   const [showNotifPanel, setShowNotifPanel] = useState(false);
@@ -74,6 +79,22 @@ export default function App() {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  const navigateTo = useCallback((path: '/' | '/thu-vien') => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', path);
+      setIsLibraryRoute(path === '/thu-vien');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setIsLibraryRoute(window.location.pathname.startsWith('/thu-vien'));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   useEffect(() => {
@@ -200,6 +221,11 @@ export default function App() {
     showToast('ok', 'Đã khôi phục dữ liệu mẫu ban đầu');
   };
 
+  // 0. DEDICATED LIBRARY PORTAL ROUTE (/thu-vien) — always accessible without cluttering main app
+  if (isLibraryRoute) {
+    return <LibraryPortalPage onBackHome={() => navigateTo('/')} />;
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400 text-sm">
@@ -235,6 +261,7 @@ export default function App() {
           snowEnabled={snowEnabled}
           onToggleSnow={() => setSnowEnabled((v) => !v)}
           onOpenLogin={() => setShowLoginModal(true)}
+          onOpenLibrary={() => navigateTo('/thu-vien')}
           onSubmitLead={async (payload) => {
             await api.submitTrialLead(payload);
             await loadState();
@@ -343,6 +370,14 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 relative">
+            <button
+              onClick={() => navigateTo('/thu-vien')}
+              title="Mở trang Thư viện Bài tập, Giáo án & Tính Calo (/thu-vien)"
+              className="text-xs px-3 py-1.5 rounded-xl bg-red-600/15 hover:bg-red-600/25 border border-red-600/40 text-red-200 flex items-center gap-1.5 transition cursor-pointer font-medium"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-red-400" />
+              <span className="hidden sm:inline">Thư viện &amp; Calo</span>
+            </button>
             {(session.role === 'pt' || session.role === 'admin') && (
               <div className="relative">
                 <button

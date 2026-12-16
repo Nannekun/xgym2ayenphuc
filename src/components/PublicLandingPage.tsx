@@ -13,6 +13,7 @@ import {
   ArrowRight,
   Users,
   Snowflake,
+  BookOpen,
 } from 'lucide-react';
 import type { GoalType, GymSettings } from '../types';
 import { GOAL_LABELS } from '../utils/nutrition';
@@ -26,6 +27,7 @@ interface Props {
   snowEnabled: boolean;
   onToggleSnow: () => void;
   onOpenLogin: () => void;
+  onOpenLibrary: () => void;
   onSubmitLead: (payload: {
     name: string;
     phone: string;
@@ -41,6 +43,7 @@ export const PublicLandingPage: React.FC<Props> = ({
   snowEnabled,
   onToggleSnow,
   onOpenLogin,
+  onOpenLibrary,
   onSubmitLead,
 }) => {
   const [leadForm, setLeadForm] = useState({
@@ -130,6 +133,15 @@ export const PublicLandingPage: React.FC<Props> = ({
             </button>
 
             <button
+              onClick={onOpenLibrary}
+              className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition cursor-pointer flex items-center gap-1.5"
+            >
+              <BookOpen className="w-4 h-4 text-red-400" />
+              <span className="hidden sm:inline">Thư viện &amp; Tính Calo</span>
+              <span className="sm:hidden">Thư viện</span>
+            </button>
+
+            <button
               onClick={onOpenLogin}
               className="bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition cursor-pointer flex items-center gap-2"
             >
@@ -180,6 +192,13 @@ export const PublicLandingPage: React.FC<Props> = ({
                 Đăng ký tập thử &amp; đo InBody miễn phí
                 <ArrowRight className="w-4 h-4" />
               </a>
+              <button
+                onClick={onOpenLibrary}
+                className="bg-zinc-900 hover:bg-zinc-800 border border-red-700/50 text-red-200 font-medium text-sm px-5 py-3 rounded-xl transition cursor-pointer inline-flex items-center gap-2"
+              >
+                <BookOpen className="w-4 h-4 text-red-400" />
+                Thư viện Giáo án &amp; Tính Calo
+              </button>
               <button
                 onClick={onOpenLogin}
                 className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-medium text-sm px-5 py-3 rounded-xl transition cursor-pointer"
