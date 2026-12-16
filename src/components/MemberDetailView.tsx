@@ -30,6 +30,7 @@ import {
 import { TrainingStyleGuideCard } from './TrainingStyleGuideCard';
 import { ExerciseVisualPreview } from './ExerciseVisualPreview';
 import { BodyProportionVisual } from './BodyProportionVisual';
+import { TrainingStyleSelect } from './TrainingStyleSelect';
 import {
   LineChart,
   Line,
@@ -780,17 +781,11 @@ export const MemberDetailView: React.FC<Props> = ({
               </div>
               <div>
                 <label className="block text-xs text-slate-400 mb-1">Phong cách theo đuổi</label>
-                <select
+                <TrainingStyleSelect
                   value={goalForm.goalType}
-                  onChange={(e) => setGoalForm({ ...goalForm, goalType: e.target.value as GoalType })}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
-                >
-                  {Object.entries(GOAL_LABELS).map(([k, v]) => (
-                    <option key={k} value={k}>
-                      {v.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setGoalForm({ ...goalForm, goalType: val })}
+                  popupSide="right"
+                />
               </div>
               <div>
                 <label className="block text-xs text-slate-400 mb-1">Cân nặng mục tiêu (kg)</label>

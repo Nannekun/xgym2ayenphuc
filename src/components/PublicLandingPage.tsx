@@ -18,6 +18,7 @@ import type { GoalType, GymSettings } from '../types';
 import { GOAL_LABELS } from '../utils/nutrition';
 import { ChristmasTreeSvg, SnowfallOverlay } from './ChristmasDecor';
 import { TrainingStyleGuideCard } from './TrainingStyleGuideCard';
+import { TrainingStyleSelect } from './TrainingStyleSelect';
 
 interface Props {
   settings: GymSettings;
@@ -382,18 +383,14 @@ export const PublicLandingPage: React.FC<Props> = ({
                   placeholder="Số điện thoại / Zalo *"
                   className="w-full bg-slate-950/90 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
                 />
-                <div className="grid grid-cols-2 gap-2.5">
-                  <select
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <TrainingStyleSelect
                     value={leadForm.goalType}
-                    onChange={(e) => setLeadForm({ ...leadForm, goalType: e.target.value as GoalType })}
-                    className="bg-slate-950/90 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white outline-none"
-                  >
-                    {Object.entries(GOAL_LABELS).map(([k, v]) => (
-                      <option key={k} value={k}>
-                        Phong cách: {v.label}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setLeadForm({ ...leadForm, goalType: val })}
+                    prefixLabel="Phong cách:"
+                    popupSide="left"
+                    size="sm"
+                  />
                   <select
                     value={leadForm.preferredTime}
                     onChange={(e) => setLeadForm({ ...leadForm, preferredTime: e.target.value })}

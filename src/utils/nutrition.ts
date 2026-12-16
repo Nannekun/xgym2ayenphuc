@@ -2,6 +2,7 @@ import type { ActivityLevel, GoalType, Member } from '../types';
 
 export interface StyleMeta {
   label: string;
+  vnTranslation: string;
   color: string;
   bg: string;
   desc: string;
@@ -17,6 +18,7 @@ export interface StyleMeta {
 export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
   fitness_toning: {
     label: 'Fitness & Toning',
+    vnTranslation: 'Thể hình cân đối & Săn chắc tự nhiên',
     color: 'text-sky-400',
     bg: 'bg-sky-500/15 border-sky-500/30 text-sky-300',
     desc: 'Dáng cân đối – Săn chắc, khỏe đẹp tự nhiên cho người đi làm & người mới',
@@ -31,6 +33,7 @@ export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
   },
   bodybuilding: {
     label: 'Bodybuilding',
+    vnTranslation: 'Thể hình chuyên nghiệp — Xây cơ & Cắt nét thẩm mỹ',
     color: 'text-emerald-400',
     bg: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300',
     desc: 'Thể hình – Xây cơ thẩm mỹ tối đa độ dày & cắt nét từng nhóm cơ',
@@ -45,6 +48,7 @@ export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
   },
   powerlifting: {
     label: 'Powerlifting',
+    vnTranslation: 'Cử tạ sức mạnh tối đa (Squat – Bench – Deadlift)',
     color: 'text-orange-400',
     bg: 'bg-orange-500/15 border-orange-500/30 text-orange-300',
     desc: 'Sức mạnh tối đa – Chinh phục kỷ lục Big 3 (Squat, Bench, Deadlift)',
@@ -59,6 +63,7 @@ export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
   },
   powerbuilding: {
     label: 'Powerbuilding',
+    vnTranslation: 'Kết hợp Sức mạnh nặng (Power) + Cơ bắp thẩm mỹ (Building)',
     color: 'text-indigo-400',
     bg: 'bg-indigo-500/15 border-indigo-500/30 text-indigo-300',
     desc: 'Vừa khỏe nặng như Powerlifter – Vừa dày đẹp như Bodybuilder',
@@ -73,6 +78,7 @@ export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
   },
   bikini_glute: {
     label: 'Bikini / Glute Sculpt',
+    vnTranslation: 'Điêu khắc dáng nữ — Nâng vòng 3 & Eo đồng hồ cát',
     color: 'text-pink-400',
     bg: 'bg-pink-500/15 border-pink-500/30 text-pink-300',
     desc: 'Nữ: Vòng 3 căng tròn – Eo đồng hồ cát – Lưng vai mảnh mai',
@@ -87,6 +93,7 @@ export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
   },
   functional_conditioning: {
     label: 'Functional & Conditioning',
+    vnTranslation: 'Thể lực chức năng thực chiến & Sức bền thể thao',
     color: 'text-amber-400',
     bg: 'bg-amber-500/15 border-amber-500/30 text-amber-300',
     desc: 'Thể lực thực chiến – Sức bền chạy bộ, thể thao & Calisthenics linh hoạt',
@@ -101,6 +108,7 @@ export const GOAL_LABELS: Record<GoalType, StyleMeta> = {
   },
   fat_loss_rehab: {
     label: 'Fat Loss & Rehab',
+    vnTranslation: 'Giảm mỡ chuyên sâu & Phục hồi chấn thương',
     color: 'text-rose-400',
     bg: 'bg-rose-500/15 border-rose-500/30 text-rose-300',
     desc: 'Giảm mỡ chuyên sâu, sau sinh & Phục hồi chấn thương khớp/cột sống',

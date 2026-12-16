@@ -21,6 +21,7 @@ import {
   daysUntilDate,
   getLatestMetric,
 } from '../utils/nutrition';
+import { TrainingStyleSelect } from './TrainingStyleSelect';
 
 interface Props {
   members: Member[];
@@ -506,17 +507,11 @@ export const MembersTab: React.FC<Props> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs text-slate-400 mb-1">Phong cách luyện tập</label>
-                  <select
+                  <TrainingStyleSelect
                     value={form.goalType}
-                    onChange={(e) => setForm({ ...form, goalType: e.target.value as GoalType })}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"
-                  >
-                    {Object.entries(GOAL_LABELS).map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v.label}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setForm({ ...form, goalType: val })}
+                    popupSide="right"
+                  />
                 </div>
                 <div>
                   <label className="block text-xs text-slate-400 mb-1">Mức độ vận động</label>
