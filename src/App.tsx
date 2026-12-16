@@ -221,9 +221,50 @@ export default function App() {
     showToast('ok', 'Đã khôi phục dữ liệu mẫu ban đầu');
   };
 
-  // 0. DEDICATED LIBRARY PORTAL ROUTE (/thu-vien) — always accessible without cluttering main app
+  // 0. DEDICATED LIBRARY PORTAL ROUTE (/thu-vien) — strictly restricted to Admin & PT
   if (isLibraryRoute) {
-    return <LibraryPortalPage onBackHome={() => navigateTo('/')} />;
+    const canAccessLibrary = session && (session.role === 'admin' || session.role === 'pt');
+    if (canAccessLibrary) {
+      return <LibraryPortalPage onBackHome={() => navigateTo('/')} />;
+    }
+    return (
+      <div className="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center p-6">
+        <div className="bg-[#121215] border border-red-800/40 rounded-3xl max-w-md w-full p-7 text-center space-y-4 shadow-2xl">
+          <div className="w-16 h-16 rounded-2xl overflow-hidden ring-1 ring-red-600/60 mx-auto bg-[#5c0b0e]">
+            <img src="./xgym-logo.jpg" alt="XGYM FITNESS" className="w-full h-full object-cover" />
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-lg font-bold text-white">Thư Viện Nội Bộ XGYM FITNESS</h2>
+            <p className="text-xs text-zinc-400 leading-relaxed">
+              Khu vực Thư viện Bài tập, Giáo án &amp; Tính Calo hiện chỉ cấp quyền truy cập cho tài khoản{' '}
+              <strong className="text-red-300">Admin</strong> và <strong className="text-red-300">Huấn luyện viên (PT)</strong>.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
+            {!session && (
+              <button
+                onClick={() => setShowLoginModal(true)}
+                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold cursor-pointer"
+              >
+                Đăng nhập Admin / PT
+              </button>
+            )}
+            <button
+              onClick={() => navigateTo('/')}
+              className="px-5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-medium cursor-pointer"
+            >
+              ← Quay lại trang chính
+            </button>
+          </div>
+        </div>
+        {showLoginModal && (
+          <LoginModal
+            onClose={() => setShowLoginModal(false)}
+            onLogin={handleLogin}
+          />
+        )}
+      </div>
+    );
   }
 
   if (loading) {
@@ -261,7 +302,6 @@ export default function App() {
           snowEnabled={snowEnabled}
           onToggleSnow={() => setSnowEnabled((v) => !v)}
           onOpenLogin={() => setShowLoginModal(true)}
-          onOpenLibrary={() => navigateTo('/thu-vien')}
           onSubmitLead={async (payload) => {
             await api.submitTrialLead(payload);
             await loadState();
@@ -370,14 +410,16 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 relative">
-            <button
-              onClick={() => navigateTo('/thu-vien')}
-              title="Mở trang Thư viện Bài tập, Giáo án & Tính Calo (/thu-vien)"
-              className="text-xs px-3 py-1.5 rounded-xl bg-red-600/15 hover:bg-red-600/25 border border-red-600/40 text-red-200 flex items-center gap-1.5 transition cursor-pointer font-medium"
-            >
-              <BookOpen className="w-3.5 h-3.5 text-red-400" />
-              <span className="hidden sm:inline">Thư viện &amp; Calo</span>
-            </button>
+            {(session.role === 'pt' || session.role === 'admin') && (
+              <button
+                onClick={() => navigateTo('/thu-vien')}
+                title="Mở trang Thư viện Bài tập, Giáo án & Tính Calo (/thu-vien)"
+                className="text-xs px-3 py-1.5 rounded-xl bg-red-600/15 hover:bg-red-600/25 border border-red-600/40 text-red-200 flex items-center gap-1.5 transition cursor-pointer font-medium"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-red-400" />
+                <span className="hidden sm:inline">Thư viện &amp; Calo</span>
+              </button>
+            )}
             {(session.role === 'pt' || session.role === 'admin') && (
               <div className="relative">
                 <button
